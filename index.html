@@ -60,13 +60,9 @@ svg text{font-family:var(--f);fill:var(--muted)}
 .ptip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
 #trChart,#pChart,#qChart{touch-action:manipulation;cursor:crosshair}
 
-/* 원본 스타일 Hero (좌 최신 배당 + 우 6칸 분석 타일) */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
 @media (max-width:820px){.hero{grid-template-columns:1fr}}
 .latest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.latest .lbl{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:600}
-.big{font-size:42px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.big span{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:600}
 .chip.up,.chip.in{background:var(--up-soft);color:var(--up)} .chip.down,.chip.out{background:var(--down-soft);color:var(--down)}
@@ -98,7 +94,6 @@ svg text{font-family:var(--f);fill:var(--muted)}
 .stat .hb .tr{height:8px;background:var(--soft);border-radius:4px;overflow:hidden} .stat .hb .tr i{display:block;height:100%}
 .stat .hb b{text-align:right}
 
-/* 차트·구성종목·점검박스 */
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:13.5px}
 .prow input,.prow select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
 .pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -194,7 +189,7 @@ window.setTab = k => { CUR_TAB = k; renderTabs(); render(); };
 function render(){ if(CUR_TAB === 'ALL') renderOverview(); else renderDetail(CUR_TAB); }
 
 // =========================================================================
-// 1. 통합 대시보드 (보유수량 월별 배당 + 5종 TR 비교)
+// 1. 통합 대시보드
 // =========================================================================
 function renderOverview(){
   const tks = DATA.tickers;
@@ -278,8 +273,7 @@ function calcPortfolio(){
   let s = '';
   for(let i=0; i<=4; i++){
     const v = maxV * i / 4, y = yS(v);
-    s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>
-          <text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
+    s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
   }
   byMonth.forEach((m, i) => {
     const x = pl + cw * i + (cw - bw) / 2;
@@ -338,15 +332,13 @@ function drawTR(){
       const d = new Date(pts[0][0]); d.setDate(1); d.setMonth(d.getMonth() + m + 1);
       const ds = d.toISOString().slice(0,10); if(ds > end[0]) break; if(m % mstep) continue;
       const x = xS(ds);
-      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
-      s += `<text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">${ds.slice(2,4)}.${ds.slice(5,7)}</text>`;
+      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">${ds.slice(2,4)}.${ds.slice(5,7)}</text>`;
     }
   } else {
     const y0 = +pts[0][0].slice(0,4), y1 = +end[0].slice(0,4);
     for(let y = y0 + 1; y <= y1; y++){
       const x = xS(`${y}-01-01`);
-      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
-      s += `<text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">'${String(y).slice(2)}년</text>`;
+      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">'${String(y).slice(2)}년</text>`;
     }
   }
 
@@ -359,8 +351,7 @@ function drawTR(){
   lab.forEach((a, i) => { a.y = Math.max(a.y, i ? lab[i-1].y + 15 : pt + 4); });
   for(let i = lab.length - 1; i >= 0; i--){ lab[i].y = Math.min(lab[i].y, i < lab.length - 1 ? lab[i+1].y - 15 : H - pb); }
   lab.forEach(a => {
-    s += `<rect x="${lx+8}" y="${a.y-8}" width="8" height="8" rx="2" fill="${col(a.tk)}"/>`;
-    s += `<text x="${lx+20}" y="${a.y}" font-size="11.5" font-weight="700" style="fill:var(--ink)">${a.tk} ${pct(a.val, 0)}</text>`;
+    s += `<rect x="${lx+8}" y="${a.y-8}" width="8" height="8" rx="2" fill="${col(a.tk)}"/><text x="${lx+20}" y="${a.y}" font-size="11.5" font-weight="700" style="fill:var(--ink)">${a.tk} ${pct(a.val, 0)}</text>`;
   });
   s += `<line id="trcross" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
 
@@ -441,7 +432,7 @@ function getNextRebalText(tk){
   for(let y = t.getFullYear(), m = t.getMonth()+1;;){
     if(m % 3 === 0){
       const d = new Date(y, m-1, 1);
-      d.setDate(1 + ((5 - d.getDay() + 7) % 7) + 14 + 3); // 셋째 금요일 다음 월요일
+      d.setDate(1 + ((5 - d.getDay() + 7) % 7) + 14 + 3);
       if(d >= t){
         const ymd = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         const kind = (tk==='SCHD'&&m===3)||(tk==='QQQM'&&m===12) ? '정기 종목 교체' : '분기 비중 재조정';
@@ -459,12 +450,7 @@ function renderDetail(tk){
     y: +ex.slice(0,4), m: +ex.slice(5,7), q: Math.ceil(+ex.slice(5,7)/3)
   }));
   const L = divs[divs.length - 1];
-  const prevPeriod = divs.length >= 2 ? divs[divs.length - 2] : null;
-  const prevYrSame = divs.length > e.freq ? divs[divs.length - 1 - e.freq] : null;
-  const qoq = prevPeriod ? (L.amt / prevPeriod.amt - 1) * 100 : null;
-  const yoy = prevYrSame ? (L.amt / prevYrSame.amt - 1) * 100 : null;
 
-  // 연도별 집계
   const byYr = {};
   divs.forEach(r => { if(!byYr[r.y]) byYr[r.y] = {y:r.y, n:0, tot:0}; byYr[r.y].n++; byYr[r.y].tot += r.amt; });
   const A = Object.values(byYr).sort((a,b) => a.y - b.y);
@@ -478,7 +464,6 @@ function renderDetail(tk){
   const curY = A[A.length - 1];
   const byY = y => A.find(a => a.y === y);
 
-  // 올해 예상치 (EST)
   let EST = null;
   if(curY && curY.n < e.freq && curY.n > 0){
     const avg = curY.tot / curY.n, rem = e.freq - curY.n, totEst = curY.tot + avg * rem;
@@ -486,19 +471,16 @@ function renderDetail(tk){
     EST = { y: curY.y, avg, rem, add: avg*rem, total: totEst, g: (prev && prev.n >= e.freq) ? (totEst / prev.tot - 1) * 100 : null };
   }
 
-  // ---- 우측 6칸 요약 타일 계산
   const last10 = full.slice(-10);
   const base10 = last10[0] || A[0];
   const mult10 = (lastFull && base10 && base10.tot > 0) ? (lastFull.tot / base10.tot) : 1;
 
-  // 5년 연평균 성장률 (5년 미만이면 상장 완결연도 기준)
   const y5Target = lastFull ? byY(lastFull.y - 5) : null;
   const c5Span = (y5Target && y5Target.n >= e.freq) ? 5 : (full.length >= 2 ? lastFull.y - full[0].y : 0);
   const c5Base = c5Span === 5 ? y5Target : full[0];
   const c5 = (c5Span >= 1 && c5Base && c5Base.tot > 0) ? (Math.pow(lastFull.tot / c5Base.tot, 1/c5Span) - 1) * 100 : null;
   const dbl = (c5 != null && c5 > 0) ? Math.log(2) / Math.log(1 + c5/100) : null;
 
-  // 10년 연평균 성장률
   const g10 = A.filter(a => a.g != null).slice(-10);
   const y10Target = lastFull ? byY(lastFull.y - 10) : null;
   const c10Span = (y10Target && y10Target.n >= e.freq) ? 10 : (full.length >= 2 ? lastFull.y - full[0].y : 0);
@@ -508,14 +490,12 @@ function renderDetail(tk){
   const gMin = g10.length ? g10.reduce((m,a)=>a.g<m.g?a:m) : null;
   const gMax = g10.length ? g10.reduce((m,a)=>a.g>m.g?a:m) : null;
 
-  // 배당 연속 증가 연수
   const streak = (lastFull && lastFull.streak != null) ? lastFull.streak : 0;
   const streakYs = A.filter(a => a.g != null).slice(-Math.max(streak, 1));
   const stMin = streakYs.length ? streakYs.reduce((m,a)=>a.g<m.g?a:m, streakYs[0]) : null;
   const firstFull = full[0] || A[0];
   const stMult = (lastFull && firstFull && firstFull.tot > 0) ? (lastFull.tot / firstFull.tot) : 1;
 
-  // 10년(또는 상장일) 전 매수가 기준 YoC & DRIP 총수익
   const PR = e.prices, pNow = PR[PR.length - 1];
   const tgt10 = (+pNow[0].slice(0,4) - 10) + pNow[0].slice(4);
   const pRef = [...PR].reverse().find(r => r[0] <= tgt10) || PR[0];
@@ -534,7 +514,7 @@ function renderDetail(tk){
       dbl?`<div class="hint">이 속도면 배당이 2배 되는 데 <b>약 ${dbl.toFixed(1)}년</b></div>`:`<div class="hint">배당 성장 추이 누적 중</div>`],
     [`${c10Span===10?'10년':'전체'} 연평균 성장률`, c10!=null?pct(c10,2):'-', c10!=null?cls(c10):'',
       arith10!=null?`산술 평균으로는 ${pct(arith10,2)}`:'완결 연도 부족',
-      g10.length?`${vbars(g10.map(a=>a.g),v=>v<0?'var(--down)':'var(--up)')}<div class="ax"><span>최저 ${gMin.y} (${pct(gMin.g,1)})</span><span>최고 ${gMax.y} (${pct(gMax.g,1)})</span></div>`:''],
+      g10.length?`${vbars(g10.map(a=>a.g),v=>v<0?'var(--down)':'var(--up)')}<div class="ax"><span>최저 ${gMin.y} (${pct(gMin.g,2)})</span><span>최고 ${gMax.y} (${pct(gMax.g,2)})</span></div>`:''],
     ['배당 연속 증가 연수', `${streak}년`, streak>0?'up':'',
       `${firstFull.y}년 대비 <b>${stMult.toFixed(1)}배</b> 증가`,
       streakYs.length?`<div class="strip">${streakYs.map(a=>`<i class="${a.g<0?'dn':''}" title="${a.y}년 ${pct(a.g,2)}"></i>`).join('')}</div><div class="hint">가장 덜 늘어난 해: <b>${stMin.y}년 ${pct(stMin.g,2)}</b></div>`:''],
@@ -546,7 +526,6 @@ function renderDetail(tk){
       hbars([['배당 재투자', drip, 'var(--up)', pct(drip,0)], ['주가만', pxOnly, 'var(--other)', pct(pxOnly,0)]])]
   ].map(([t,v,c,s,x]) => `<div class="stat"><span class="t">${t}</span><span class="v ${c}">${v}</span><span class="s">${s}</span>${x?`<div class="mini">${x}</div>`:''}</div>`).join('');
 
-  // ---- 구성종목 & 리밸런싱 데이터 준비
   const holdItems = (e.holdings && e.holdings.items) || [];
   const holdSecs = (e.holdings && e.holdings.sectors) || [];
   const rbList = REBAL[tk] || [];
@@ -569,15 +548,16 @@ function renderDetail(tk){
     </section>` : '';
 
   $('app').innerHTML = `
+    <!-- 복구된 최상단 4칸 KPI 카드 -->
+    <div class="kpis">
+      <div class="kpi"><div class="t">${e.name}</div><div class="v">${usd(e.price)}</div><div class="s">약 ${won(e.price*fx)}</div></div>
+      <div class="kpi"><div class="t">1년 배당 (최근 12개월)</div><div class="v">${usd(e.ttm,4)}</div><div class="s">세후 약 ${won(e.ttm*fx*net)} / 주</div></div>
+      <div class="kpi"><div class="t">12개월 분배율</div><div class="v up">${e.yield.toFixed(2)}%</div><div class="s">${e.freq===12?'월배당 (연 12회)':'분기배당 (연 4회)'}</div></div>
+      <div class="kpi"><div class="t">${c5Span===5?'5년':'상장 이후'} 연평균 성장률</div><div class="v ${c5!=null?cls(c5):''}">${c5!=null?pct(c5,2):'-'}</div><div class="s">${lastFull?`${lastFull.y}년 연간 ${usd(lastFull.tot,4)}`:'데이터 누적 중'}</div></div>
+    </div>
+
     <section class="hero">
       <div class="latest">
-        <div class="lbl">${e.name} · 최신 배당 (${L.y}년 ${e.freq===12?L.m+'월':L.q+'분기'})</div>
-        <div class="big">${usd(L.amt, 4)}<span>1주당</span></div>
-        <div class="chips">
-          ${yoy!=null?`<span class="chip ${cls(yoy)}">전년 동기 ${pct(yoy,2)}</span>`:''}
-          ${qoq!=null?`<span class="chip ${cls(qoq)}">${e.freq===12?'전월':'전분기'} ${pct(qoq,2)}</span>`:''}
-          ${prevYrSame?`<span class="chip">작년 동기 ${usd(prevYrSame.amt,4)}</span>`:''}
-        </div>
         ${e.next_div ? `
         <div class="next">
           <div class="nh"><b>다음 배당 (예정)</b><span class="cap">${e.next_div.q}</span><span class="tbd">금액 미발표</span></div>
@@ -591,8 +571,6 @@ function renderDetail(tk){
           <div><dt>1년 배당</dt><dd>${usd(e.ttm, 4)}</dd></div>
           <div><dt>12개월 분배율</dt><dd class="up">${e.yield.toFixed(2)}%</dd></div>
           <div><dt>적용 환율</dt><dd>${won1(fx)}</dd></div>
-          <div><dt>1주 원화 세전</dt><dd>${won1(L.amt * fx)}</dd></div>
-          <div><dt>1주 원화 세후</dt><dd>${won1(L.amt * fx * net)}</dd></div>
           <div><dt>내 보유(${qty}주) 세후</dt><dd class="up">${won(L.amt * fx * net * qty)}</dd></div>
         </dl>
         <div class="offi">
@@ -634,7 +612,7 @@ function renderDetail(tk){
     <section class="sec">
       <div class="sec-head">
         <h2>연간 배당 (현재 1주 기준)</h2>
-        <div class="seg" id="annSeg">
+        <div class="seg">
           <button class="${ANN_UNIT==='usd'?'active':''}" onclick="setAnnUnit('usd')">USD</button>
           <button class="${ANN_UNIT==='krw'?'active':''}" onclick="setAnnUnit('krw')">원화 세후</button>
         </div>
@@ -688,7 +666,7 @@ function renderDetail(tk){
 
     ${(rbList.length || hmList.length) ? `
     <section class="sec">
-      <div class="sec-head"><h2>월별 · 리밸런싱 비중 기록</h2><span class="cap">공식 변동 감지 ${rbList.length}건 · 월별 누적 ${hmList.length}개월</span></div>
+      <div class="sec-head"><h2>월별 · 리밸런싱 비중 기록</h2><span class="cap">공식 변동 감지 ${rbList.length}건 · 월별 누적 ${hmList.length}개월 (직전 연도 기준 비교)</span></div>
       <p class="cap" style="margin:0">${getNextRebalText(tk)}</p>
       <div class="prow">
         <label for="hmSel">기록 선택</label>
@@ -810,7 +788,7 @@ function renderDetail(tk){
   presetP(5);
 
   // ---- 2) 연간 배당 (USD 소수4자리 / 원화 세후 소수1자리)
-  const drawAnnual = () => {
+  (() => {
     const mult = ANN_UNIT === 'usd' ? 1 : fx * net;
     const fmtA = v => ANN_UNIT === 'usd' ? usd(v, 4) : won1(v);
     const W=980, H=290, pl=64, pr=16, pt=34, pb=28, n=A.length || 1;
@@ -820,8 +798,7 @@ function renderDetail(tk){
     let s = '';
     for(let i=0; i<=4; i++){
       const v = maxV*i/4, y = yS(v);
-      s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>
-            <text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${ANN_UNIT==='usd'?usd(v,2):Math.round(v).toLocaleString()+'원'}</text>`;
+      s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${ANN_UNIT==='usd'?usd(v,2):Math.round(v).toLocaleString()+'원'}</text>`;
     }
     A.forEach((a, i) => {
       const val = a.tot * mult, x = pl + cw*i + (cw-bw)/2, cx = x+bw/2, y = yS(val);
@@ -838,12 +815,10 @@ function renderDetail(tk){
     });
     if(full.length){
       const av = full.reduce((acc,a)=>acc+a.tot*mult, 0)/full.length, ya = yS(av);
-      s += `<line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}" stroke="var(--avg)" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <text x="${pl+6}" y="${ya-5}" font-size="10.5" font-weight="600" style="fill:var(--avg)">평균 ${fmtA(av)}</text>`;
+      s += `<line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}" stroke="var(--avg)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${pl+6}" y="${ya-5}" font-size="10.5" font-weight="600" style="fill:var(--avg)">평균 ${fmtA(av)}</text>`;
     }
     const svg = $('annualChart'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML = s;
-  };
-  drawAnnual();
+  })();
 
   // ---- 3) 연간 배당 성장률 (소수 둘째자리)
   (() => {
@@ -865,8 +840,7 @@ function renderDetail(tk){
     const confG = G.filter(d=>!d.est);
     if(confG.length){
       const ag = confG.reduce((a,b)=>a+b.g,0)/confG.length, ya = yS(ag);
-      s += `<line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}" stroke="var(--avg)" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <text x="${pl+6}" y="${ya-5}" font-size="10.5" font-weight="600" style="fill:var(--avg)">평균 ${pct(ag,2)}</text>`;
+      s += `<line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}" stroke="var(--avg)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${pl+6}" y="${ya-5}" font-size="10.5" font-weight="600" style="fill:var(--avg)">평균 ${pct(ag,2)}</text>`;
     }
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML = s;
   })();
@@ -902,7 +876,6 @@ function renderDetail(tk){
     svg.onpointermove = svg.onpointerdown = showQTip;
     svg.onpointerleave = ev => { if(ev.pointerType !== 'touch') hideTip('qtip', null); };
 
-    // 원본 스타일 #estNote 배당 점검 박스
     if(EST && full.length >= 2){
       const doneIdx = divs.filter(r => r.y === EST.y).map(r => e.freq===12 ? r.m : r.q);
       const remIdx = Array.from({length:e.freq}, (_,i)=>i+1).filter(x => !doneIdx.includes(x));
@@ -911,17 +884,9 @@ function renderDetail(tk){
       const up = curY.tot + EST.add * 1.1;
       const prevTot = byY(EST.y - 1) ? byY(EST.y - 1).tot : 0;
       const gB = prevTot > 0 ? (up / prevTot - 1) * 100 : null;
-
-      const avgPart = (yr, list) => {
-        const rs = divs.filter(r => r.y === yr && list.includes(e.freq===12?r.m:r.q));
-        return rs.length ? rs.reduce((a,b)=>a+b.amt, 0)/rs.length : 0;
-      };
-      const ratios = full.map(a => {
-        const dA = avgPart(a.y, doneIdx), rA = avgPart(a.y, remIdx);
-        return dA > 0 ? (rA / dA - 1) * 100 : null;
-      }).filter(v => v != null).sort((a,b)=>a-b);
-      const hiN = ratios.filter(v => v > 0).length;
-      const qtl = p => ratios.length ? ratios[Math.floor((ratios.length-1)*p)] : 0;
+      const avgPart = (yr, list) => { const rs = divs.filter(r => r.y === yr && list.includes(e.freq===12?r.m:r.q)); return rs.length ? rs.reduce((a,b)=>a+b.amt, 0)/rs.length : 0; };
+      const ratios = full.map(a => { const dA = avgPart(a.y, doneIdx), rA = avgPart(a.y, remIdx); return dA > 0 ? (rA / dA - 1) * 100 : null; }).filter(v => v != null).sort((a,b)=>a-b);
+      const hiN = ratios.filter(v => v > 0).length, qtl = p => ratios.length ? ratios[Math.floor((ratios.length-1)*p)] : 0;
 
       $('estNoteBox').innerHTML = `<div class="estbox">
         <b>${EST.y}년 배당 점검</b>
@@ -935,8 +900,8 @@ function renderDetail(tk){
     }
   })();
 
-  // ---- 5) 분기별(월별) 배당 격자 표 + 내 보유수량 기준 입금액
-  const drawQTable = () => {
+  // ---- 5) 분기별(월별) 배당 격자 표
+  (() => {
     const mult = Q_UNIT === 'usd' ? 1 : fx * net;
     const fmtQ = v => Q_UNIT === 'usd' ? usd(v, 4) : won1(v);
     const cols = e.freq === 12 ? Array.from({length:12}, (_,i)=>[i+1, (i+1)+'월']) : [[1,'Q1'],[2,'Q2'],[3,'Q3'],[4,'Q4']];
@@ -961,16 +926,13 @@ function renderDetail(tk){
       h += `<td><b>${Q_UNIT==='usd'?usd(yTot*qty,2):won(yTot*qty)}</b></td></tr>`;
     });
     $('qTable').innerHTML = h + '</tbody>';
-  };
-  drawQTable();
+  })();
 
   // ---- 6) 구성종목 TOP 10 & 전체 펼치기 + 실시간 검색
   if(holdItems.length){
-    const top10 = holdItems.slice(0, 10);
-    const topSum = top10.reduce((a,b)=>a+b[2], 0), other = Math.max(0, 100 - topSum);
+    const top10 = holdItems.slice(0, 10), topSum = top10.reduce((a,b)=>a+b[2], 0), other = Math.max(0, 100 - topSum);
     $('donutSvg').innerHTML = donutSVG(top10, other);
     $('secBars').innerHTML = sectorBarsHtml(holdSecs);
-
     let openAll = false;
     const dltHtml = (sym, w) => {
       if(!prevW) return '';
@@ -982,7 +944,6 @@ function renderDetail(tk){
       const q = ($('ahq').value || '').trim().toLowerCase();
       let list = openAll ? holdItems.map((x,i)=>[i+1, x]) : top10.map((x,i)=>[i+1, x]);
       if(openAll && q) list = list.filter(([,x]) => [x[0], x[1], x[3]||''].some(v => String(v).toLowerCase().includes(q)));
-
       let h = `<thead><tr><th>순위</th><th>종목</th><th>섹터</th><th>비중</th></tr></thead><tbody>`;
       list.forEach(([rank, x]) => {
         const dotCol = rank <= 10 ? `var(--p${rank})` : 'var(--other)';
@@ -992,8 +953,7 @@ function renderDetail(tk){
       $('holdTable').innerHTML = h + '</tbody>';
       $('ahbar').hidden = !openAll;
       $('ahcnt').textContent = (openAll && q) ? `${list.length}건` : '';
-      const btn = $('hToggle');
-      btn.hidden = holdItems.length <= 10;
+      const btn = $('hToggle'); btn.hidden = holdItems.length <= 10;
       btn.textContent = openAll ? 'TOP 10만 보기 ▴' : `전체 ${holdItems.length}종목 펼치기 · 검색 ▾`;
     };
     $('hToggle').addEventListener('click', () => { openAll = !openAll; if(!openAll) $('ahq').value=''; renderHoldTable(); });
@@ -1001,17 +961,21 @@ function renderDetail(tk){
     renderHoldTable();
   }
 
-  // ---- 7) 월별·리밸런싱 기록 (도넛 + 섹터 + TOP10 + 직전 대비 편입/편출)
+  // ---- 7) 월별·리밸런싱 기록 (직전 연도 기준 비교)
   if(rbList.length || hmList.length){
     const drawHm = val => {
       const [type, idxStr] = val.split(':'), idx = +idxStr;
-      const rec = type === 'R' ? rbList[idx] : hmList[idx];
-      const prev = idx > 0 ? (type === 'R' ? rbList[idx-1] : hmList[idx-1]) : null;
+      const list = type === 'R' ? rbList : hmList;
+      const rec = list[idx];
+      const curYr = +(rec.date || rec.month).slice(0, 4);
+      // 직전 분기가 아니라 '직전 연도(curYr - 1)'의 기록을 찾아 비교
+      const prev = [...list].reverse().find(x => +(x.date || x.month).slice(0, 4) === curYr - 1) || null;
+
       const top = rec.top || [], topSum = top.reduce((a,b)=>a+b[2], 0), other = Math.max(0, 100 - topSum);
       const prevMap = prev ? Object.fromEntries((prev.top||[]).map(x => [x[0], x[2]])) : null;
 
       $('hmNote').textContent = rec.note || `${rec.asOf} 자동 기록`;
-      $('hmVsCap').textContent = prev ? `직전(${prev.date||prev.month}) 대비` : '최초 기록';
+      $('hmVsCap').textContent = prev ? `직전 연도(${prev.date||prev.month}) 대비` : `${curYr - 1}년 기록 없음`;
       $('hmDonut').innerHTML = donutSVG(top, other);
       $('hmSecBars').innerHTML = sectorBarsHtml(rec.sectors || []);
 
@@ -1025,18 +989,23 @@ function renderDetail(tk){
           return `<tr><td>${i+1}</td><td><i class="dot" style="background:var(--p${i+1})"></i><b>${x[1]}</b> <span class="cap">${x[0]}</span></td><td><b>${x[2].toFixed(2)}%</b>${dHtml}</td></tr>`;
         }).join('') + `</tbody>`;
 
-      // 직전 대비 편입·편출 종목 및 섹터 설명
-      const ins = rec.in || [], outs = rec.out || [], sIn = rec.sec_in || [], sOut = rec.sec_out || [];
-      let mv = `<div class="rbbox"><b>바로 직전 기록 대비 편입 · 편출 요약</b>`;
+      let mv = `<div class="rbbox"><b>직전 연도(${curYr - 1}년) 대비 편입 · 편출 요약</b>`;
       if(!prev){
-        mv += `<span class="cap">최초 기준 기록이므로 비교할 직전 리밸런싱 내역이 없습니다.</span>`;
-      } else if(!ins.length && !outs.length && !sIn.length && !sOut.length){
-        mv += `<span class="cap">직전 기록과 TOP 10 종목 및 섹터 구성은 동일하며, 비중만 변동되었습니다.</span>`;
+        mv += `<span class="cap">직전 연도(${curYr - 1}년)에 저장된 기록이 없어 비교할 수 없습니다. 연도가 바뀌어 기록이 누적되면 자동으로 비교됩니다.</span>`;
       } else {
-        if(ins.length) mv += `<div class="chips"><b>신규 편입 종목</b>${ins.map(x=>`<span class="chip in">${x}</span>`).join('')}</div>`;
-        if(outs.length) mv += `<div class="chips"><b>편출 종목</b>${outs.map(x=>`<span class="chip out">${x}</span>`).join('')}</div>`;
-        if(sIn.length) mv += `<div class="chips"><b>신규 편입 섹터</b>${sIn.map(x=>`<span class="chip in">${x}</span>`).join('')}</div>`;
-        if(sOut.length) mv += `<div class="chips"><b>편출 섹터</b>${sOut.map(x=>`<span class="chip out">${x}</span>`).join('')}</div>`;
+        const curSyms = new Set(top.map(x=>x[0])), prevSyms = new Set((prev.top||[]).map(x=>x[0]));
+        const ins = top.filter(x => !prevSyms.has(x[0])).map(x => `${x[1]} (${x[0]})`);
+        const outs = (prev.top||[]).filter(x => !curSyms.has(x[0])).map(x => `${x[1]} (${x[0]})`);
+        const curSecs = new Set((rec.sectors||[]).map(x=>x[0])), prevSecs = new Set((prev.sectors||[]).map(x=>x[0]));
+        const sIn = [...curSecs].filter(x => !prevSecs.has(x)), sOut = [...prevSecs].filter(x => !curSecs.has(x));
+        if(!ins.length && !outs.length && !sIn.length && !sOut.length){
+          mv += `<span class="cap">${curYr - 1}년 기록과 TOP 10 종목 및 섹터 구성은 동일하며, 비중만 변동되었습니다.</span>`;
+        } else {
+          if(ins.length) mv += `<div class="chips"><b>신규 편입 종목</b>${ins.map(x=>`<span class="chip in">${x}</span>`).join('')}</div>`;
+          if(outs.length) mv += `<div class="chips"><b>편출 종목</b>${outs.map(x=>`<span class="chip out">${x}</span>`).join('')}</div>`;
+          if(sIn.length) mv += `<div class="chips"><b>신규 편입 섹터</b>${sIn.map(x=>`<span class="chip in">${x}</span>`).join('')}</div>`;
+          if(sOut.length) mv += `<div class="chips"><b>편출 섹터</b>${sOut.map(x=>`<span class="chip out">${x}</span>`).join('')}</div>`;
+        }
       }
       $('hmMoves').innerHTML = mv + `</div>`;
     };
