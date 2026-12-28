@@ -1,4 +1,4 @@
-import io, json, os, re
+import csv, io, json, os, re
 from datetime import datetime, timezone, timedelta, date
 import requests
 import pandas as pd
@@ -11,16 +11,13 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# 주식분할 이력 (브라우저 JS에서 isRaw=1 인 항목에만 amt / split 계산)
+# 주식분할 이력 (브라우저 JS에서 isRaw=1 인 공식 원배당에만 amt / split 계산)
 SPLITS = {
     "SCHD": [{"date": "2024-10-11", "ratio": 3}],
 }
 
-# 확인된 운용사 공식 배당표 URL (미등록 종목은 바로 Nasdaq 공식 API 우선 시도)
-OFFICIAL_DIV_URLS = {
-    "SCHD": ("https://www.schwabassetmanagement.com/products/schd", "Schwab 공식 홈페이지"),
-    "SPYI": ("https://neosfunds.com/spyi/", "NEOS 공식 홈페이지"),
-}
+# Schwab 공식 분배 내역 CSV 직링크 (원본 사이트와 동일 출처, 2016.12~ 원배당)
+SCHWAB_SCHD_DIV_CSV = "https://www.schwabassetmanagement.com/sites/g/files/eyrktu361/files/product_files/SCHD/SCHD_Fund_Distributions.CSV"
 
 ETFS = {
     "SCHD": {"name": "Schwab U.S. Dividend Equity", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (다음 월요일 적용)", "kr": {"ticker": "458730.KS", "name": "TIGER 미국배당다우존스", "fee": 0.01}},
@@ -28,6 +25,7 @@ ETFS = {
     "SPYM": {"name": "SPDR Portfolio S&P 500 (구 SPLG)", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (S&P 500 정기 리밸런싱)", "kr": {"ticker": "360750.KS", "name": "TIGER 미국S&P500", "fee": 0.0068}},
     "DIVO": {"name": "Amplify CWP Enhanced Dividend", "freq": 12, "rebal": "배당성장 20~30종목 선별 및 전술적 커버드콜 (액티브 운용)", "kr": {"ticker": "441640.KS", "name": "KODEX 미국배당커버드콜액티브", "fee": 0.39}},
     "QQQM": {"name": "Invesco NASDAQ 100 ETF", "freq": 4, "rebal": "매년 12월 정기 종목 교체 및 3·6·9·12월 분기 비중 재조정", "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
+    "SPY":  {"name": "SPDR S&P 500 ETF Trust", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (S&P 500 정기 리밸런싱)", "kr": {"ticker": "360750.KS", "name": "TIGER 미국S&P500", "fee": 0.0068}},
 }
 
 SECTOR_KO = {
@@ -109,7 +107,7 @@ def _merge_div_layer(base_rows, override_rows):
     merged.sort(key=lambda z: z[0])
     return merged
 
-def _parse_div_table_html(html, source_name, close_map, sorted_dates, is_raw=1):
+def _parse_div_table_html(html, source_name, close_map, sorted_dates, is_raw=0):
     soup = BeautifulSoup(html, "html.parser")
     best_rows = {}
     for table in soup.find_all("table"):
@@ -142,61 +140,73 @@ def _parse_div_table_html(html, source_name, close_map, sorted_dates, is_raw=1):
             best_rows = found
     return sorted(best_rows.values(), key=lambda z: z[0])
 
-# ---- 배당 수집 1순위: 운용사 공식 홈페이지 ----
-def fetch_official_dividends(ticker, close_map, sorted_dates):
-    if ticker not in OFFICIAL_DIV_URLS:
-        print(f"[{ticker}] 공식 배당표 URL 미등록 -> Nasdaq 공식 API로 이동")
-        return []
-    url, label = OFFICIAL_DIV_URLS[ticker]
+# ---- 배당 수집 1순위: 운용사 공식 파일/페이지 ----
+def fetch_schwab_schd_csv(close_map, sorted_dates):
     try:
-        r = requests.get(url, headers=HEADERS, timeout=20)
-        print(f"[{ticker}] Official dividend GET {url} -> HTTP {r.status_code}")
+        r = requests.get(SCHWAB_SCHD_DIV_CSV, headers=HEADERS, timeout=20)
+        print(f"[SCHD] Schwab CSV GET -> HTTP {r.status_code}")
         r.raise_for_status()
-        rows = _parse_div_table_html(r.text, label, close_map, sorted_dates, is_raw=1)
-        print(f"[{ticker}] Official dividend parsed: {len(rows)} rows")
-        return rows
-    except Exception as ex:
-        print(f"[WARN] Official dividend fetch failed for {ticker}: {ex}")
-        return []
-
-# ---- 배당 수집 2순위: Nasdaq 공식 배당 API ----
-def fetch_nasdaq_dividends(ticker, close_map, sorted_dates):
-    url = f"https://api.nasdaq.com/api/quote/{ticker}/dividends?assetclass=etf"
-    h = {
-        **HEADERS,
-        "Accept": "application/json, text/plain, */*",
-        "Origin": "https://www.nasdaq.com",
-        "Referer": "https://www.nasdaq.com/",
-    }
-    try:
-        r = requests.get(url, headers=h, timeout=15)
-        print(f"[{ticker}] Nasdaq dividend GET -> HTTP {r.status_code}")
-        r.raise_for_status()
-        rows = (((r.json() or {}).get("data") or {}).get("dividends") or {}).get("rows") or []
-        if not rows:
-            print(f"[WARN] Nasdaq dividends returned 0 rows for {ticker}")
+        lines = r.text.lstrip("\ufeff").splitlines()
+        hdr_idx = next((i for i, l in enumerate(lines[:15]) if "ex-date" in l.lower() or ("ex" in l.lower() and "distribution" in l.lower())), None)
+        if hdr_idx is None:
+            print("[WARN] Schwab CSV header not found")
             return []
-        merged = {}
-        for x in rows:
-            ex = _parse_date(x.get("exOrEffDate"))
-            amt = _parse_dollar(x.get("amount"))
-            pay = _parse_date(x.get("paymentDate")) or ""
+        reader = csv.DictReader(lines[hdr_idx:])
+        found = {}
+        for row in reader:
+            norm = {str(k).strip().lower(): v for k, v in row.items() if k}
+            ex_v = next((v for k, v in norm.items() if "ex" in k and "date" in k), "")
+            pay_v = next((v for k, v in norm.items() if "pay" in k and "date" in k), "")
+            tot_v = next((v for k, v in norm.items() if "total" in k and "dist" in k), "")
+            inc_v = next((v for k, v in norm.items() if k == "income"), "")
+            ex = _parse_date(ex_v)
+            amt = _parse_dollar(tot_v) or _parse_dollar(inc_v)
+            pay = _parse_date(pay_v) or ""
             if not ex or amt is None:
                 continue
-            if ex in merged:
-                merged[ex][1] = round(merged[ex][1] + amt, 6)
-                if not merged[ex][4] and pay:
-                    merged[ex][4] = pay
+            if ex in found:
+                found[ex][1] = round(found[ex][1] + amt, 6)
+                if not found[ex][4] and pay:
+                    found[ex][4] = pay
             else:
-                merged[ex] = [ex, amt, _nearest_close(ex, close_map, sorted_dates), 1, pay, "Nasdaq 공식 API"]
-        res = sorted(merged.values(), key=lambda z: z[0])
-        print(f"[{ticker}] Nasdaq dividend parsed: {len(res)} rows")
+                found[ex] = [ex, amt, _nearest_close(ex, close_map, sorted_dates), 1, pay, "Schwab 공식 CSV"]
+        res = sorted(found.values(), key=lambda z: z[0])
+        print(f"[SCHD] Schwab CSV parsed: {len(res)} rows")
         return res
     except Exception as ex:
-        print(f"[WARN] Nasdaq dividend fetch failed for {ticker}: {ex}")
+        print(f"[WARN] Schwab CSV fetch failed: {ex}")
         return []
 
-# ---- 배당 수집 0순위: data/dividends_raw.json (수동 공식 원배당 우선 덮어쓰기) ----
+def fetch_official_dividends(ticker, close_map, sorted_dates):
+    if ticker == "SCHD":
+        return fetch_schwab_schd_csv(close_map, sorted_dates)
+    if ticker == "SPYI":
+        try:
+            r = requests.get("https://neosfunds.com/spyi/", headers=HEADERS, timeout=20)
+            print(f"[SPYI] NEOS page GET -> HTTP {r.status_code}")
+            r.raise_for_status()
+            rows = _parse_div_table_html(r.text, "NEOS 공식 홈페이지", close_map, sorted_dates, is_raw=1)
+            print(f"[SPYI] NEOS dividend parsed: {len(rows)} rows")
+            return rows
+        except Exception as ex:
+            print(f"[WARN] NEOS dividend fetch failed: {ex}")
+    return []
+
+# ---- 배당 수집 2순위: Stock Analysis (6종 전체 소수 4~5자리 정밀 배당표 + 실제 지급일) ----
+def fetch_stockanalysis_dividends(ticker, close_map, sorted_dates):
+    url = f"https://stockanalysis.com/etf/{ticker.lower()}/dividend/"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=20)
+        print(f"[{ticker}] StockAnalysis GET -> HTTP {r.status_code}")
+        r.raise_for_status()
+        rows = _parse_div_table_html(r.text, "StockAnalysis (정밀)", close_map, sorted_dates, is_raw=0)
+        print(f"[{ticker}] StockAnalysis parsed: {len(rows)} rows")
+        return rows
+    except Exception as ex:
+        print(f"[WARN] StockAnalysis dividend fetch failed for {ticker}: {ex}")
+        return []
+
+# ---- 배당 수집 0순위: data/dividends_raw.json (수동 공식 원배당) ----
 def normalize_raw_json(rows, close_map, sorted_dates):
     out = []
     for row in (rows or []):
@@ -248,7 +258,7 @@ def _parse_holdings_df(df):
     items.sort(key=lambda x: x[2], reverse=True)
     return items
 
-# ---- 5개 운용사 공식 홈페이지 전체 종목 수집기 (실패 시에만 Yahoo 백업) ----
+# ---- 6개 ETF 운용사 공식 홈페이지 전체 종목 수집기 (실패 시에만 Yahoo 백업) ----
 def fetch_official_schd():
     r = requests.get("https://www.schwabassetmanagement.com/allholdings/SCHD", headers=HEADERS, timeout=20)
     r.raise_for_status()
@@ -270,8 +280,8 @@ def fetch_official_schd():
     items.sort(key=lambda x: x[2], reverse=True)
     return items
 
-def fetch_official_spym():
-    for tk in ("spym", "splg"):
+def fetch_official_ssga(slugs):
+    for tk in slugs:
         url = f"https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-{tk}.xlsx"
         r = requests.get(url, headers=HEADERS, timeout=20)
         if r.status_code == 200:
@@ -323,7 +333,8 @@ def fetch_csv_from_page(page_url, keyword=""):
 def fetch_official_holdings(ticker):
     try:
         if ticker == "SCHD": return fetch_official_schd(), "Schwab 공식 홈페이지"
-        if ticker == "SPYM": return fetch_official_spym(), "State Street 공식 홈페이지"
+        if ticker == "SPYM": return fetch_official_ssga(("spym", "splg")), "State Street 공식 홈페이지"
+        if ticker == "SPY":  return fetch_official_ssga(("spy",)), "State Street 공식 홈페이지"
         if ticker == "QQQM": return fetch_official_qqqm(), "Invesco 공식 API"
         if ticker == "DIVO": return fetch_csv_from_page("https://amplifyetfs.com/divo-holdings/"), "Amplify 공식 홈페이지"
         if ticker == "SPYI": return fetch_csv_from_page("https://neosfunds.com/spyi/", "spyi"), "NEOS 공식 홈페이지"
@@ -430,16 +441,16 @@ def fetch_etf(ticker, meta, prev_history, official_rows, today):
     close_map = {r[0]: r[1] for r in prices}
     sorted_dates = [r[0] for r in prices]
 
-    # 배당 병합 우선순위: Yahoo(3순위 백업) < Nasdaq 공식 API(2순위) < 운용사 공식 페이지(1순위) < dividends_raw.json(0순위)
+    # 배당 병합 우선순위: Yahoo(3순위) < StockAnalysis 정밀표(2순위) < 운용사 공식 CSV/페이지(1순위) < dividends_raw.json(0순위)
     divs_s = hist["Dividends"][hist["Dividends"] > 0]
     yahoo_divs = [[d.strftime("%Y-%m-%d"), round(float(v), 6), close_map.get(d.strftime("%Y-%m-%d")), 0, "", "Yahoo Finance (백업)"] for d, v in divs_s.items()]
-    nasdaq_divs = fetch_nasdaq_dividends(ticker, close_map, sorted_dates)
+    sa_divs = fetch_stockanalysis_dividends(ticker, close_map, sorted_dates)
     official_divs = fetch_official_dividends(ticker, close_map, sorted_dates)
     manual_divs = normalize_raw_json(official_rows, close_map, sorted_dates)
 
     divs = list(yahoo_divs)
-    if nasdaq_divs:
-        divs = _merge_div_layer(divs, nasdaq_divs)
+    if sa_divs:
+        divs = _merge_div_layer(divs, sa_divs)
     if official_divs:
         divs = _merge_div_layer(divs, official_divs)
     if manual_divs:
@@ -451,14 +462,12 @@ def fetch_etf(ticker, meta, prev_history, official_rows, today):
     print(f"[{ticker}] Final dividend sources: {src_counts}")
 
     if ticker == "SCHD":
-        for r in divs:
-            if r[0] >= "2024-01-01":
-                print(f"  [SCHD ROW] ex={r[0]} raw={r[1]} isRaw={r[3]} adj={adj_div(ticker, r[0], r[1], r[3]):.6f} pay={r[4] or '-'} src={r[5]}")
-        y24 = [adj_div(ticker, r[0], r[1], r[3]) for r in divs if r[0].startswith("2024-")]
-        y25 = [adj_div(ticker, r[0], r[1], r[3]) for r in divs if r[0].startswith("2025-")]
-        if y24 and y25:
-            s24, s25 = sum(y24), sum(y25)
-            print(f"[SCHD VERIFY] 2024({len(y24)}회)={s24:.6f}, 2025({len(y25)}회)={s25:.6f}, YoY={(s25/s24-1)*100:.2f}%")
+        y24 = sum(adj_div(ticker, r[0], r[1], r[3]) for r in divs if r[0].startswith("2024-"))
+        y25 = sum(adj_div(ticker, r[0], r[1], r[3]) for r in divs if r[0].startswith("2025-"))
+        y26 = sum(adj_div(ticker, r[0], r[1], r[3]) for r in divs if r[0].startswith("2026-"))
+        g25 = (y25 / y24 - 1) * 100 if y24 else 0
+        g26 = (y26 / y25 - 1) * 100 if y25 else 0
+        print(f"[SCHD VERIFY] 2024={y24:.4f} | 2025={y25:.4f} ({g25:+.2f}%) | 2026={y26:.4f} ({g26:+.2f}%)")
 
     last_price = round(float(hist["Close"].dropna().iloc[-1]), 2)
     one_yr_ago = (hist.index.max() - pd.DateOffset(days=366)).strftime("%Y-%m-%d")
