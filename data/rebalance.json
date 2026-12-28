@@ -1,0 +1,307 @@
+{
+  "SCHD": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (자동)",
+      "note": "자동 추적 시작일 기준 TOP 10",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "PG",
+          "Procter & Gamble Co",
+          4.57
+        ],
+        [
+          "HD",
+          "The Home Depot Inc",
+          4.44
+        ],
+        [
+          "TXN",
+          "Texas Instruments Inc",
+          4.31
+        ],
+        [
+          "KO",
+          "Coca-Cola Co",
+          4.31
+        ],
+        [
+          "AMGN",
+          "Amgen Inc",
+          4.18
+        ],
+        [
+          "QCOM",
+          "Qualcomm Inc",
+          4.11
+        ],
+        [
+          "PEP",
+          "PepsiCo Inc",
+          4.01
+        ],
+        [
+          "CVX",
+          "Chevron Corp",
+          3.91
+        ],
+        [
+          "COP",
+          "ConocoPhillips",
+          3.88
+        ],
+        [
+          "ABT",
+          "Abbott Laboratories",
+          3.82
+        ]
+      ]
+    }
+  ],
+  "SPYI": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (자동)",
+      "note": "자동 추적 시작일 기준 TOP 10",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "AAPL",
+          "Apple Inc",
+          8.07
+        ],
+        [
+          "NVDA",
+          "NVIDIA Corp",
+          5.79
+        ],
+        [
+          "MSFT",
+          "Microsoft Corp",
+          5.65
+        ],
+        [
+          "AMZN",
+          "Amazon.com Inc",
+          3.97
+        ],
+        [
+          "FXFXX",
+          "First American Treasury Obligs X",
+          2.83
+        ],
+        [
+          "GOOGL",
+          "Alphabet Inc Class A",
+          2.69
+        ],
+        [
+          "AVGO",
+          "Broadcom Inc",
+          2.4
+        ],
+        [
+          "GOOG",
+          "Alphabet Inc Class C",
+          2.16
+        ],
+        [
+          "META",
+          "Meta Platforms Inc Class A",
+          2.15
+        ],
+        [
+          "TSLA",
+          "Tesla Inc",
+          1.82
+        ]
+      ]
+    }
+  ],
+  "SPYM": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (자동)",
+      "note": "자동 추적 시작일 기준 TOP 10",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "AAPL",
+          "Apple Inc",
+          8.15
+        ],
+        [
+          "NVDA",
+          "NVIDIA Corp",
+          5.82
+        ],
+        [
+          "MSFT",
+          "Microsoft Corp",
+          5.71
+        ],
+        [
+          "AMZN",
+          "Amazon.com Inc",
+          4.01
+        ],
+        [
+          "GOOGL",
+          "Alphabet Inc Class A",
+          2.73
+        ],
+        [
+          "AVGO",
+          "Broadcom Inc",
+          2.43
+        ],
+        [
+          "META",
+          "Meta Platforms Inc Class A",
+          2.2
+        ],
+        [
+          "GOOG",
+          "Alphabet Inc Class C",
+          2.19
+        ],
+        [
+          "TSLA",
+          "Tesla Inc",
+          1.84
+        ],
+        [
+          "LLY",
+          "Eli Lilly and Co",
+          1.76
+        ]
+      ]
+    }
+  ],
+  "DIVO": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (자동)",
+      "note": "자동 추적 시작일 기준 TOP 10",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "AGPXX",
+          "Invesco Shrt-Trm Inv Gov&Agcy Instl",
+          6.29
+        ],
+        [
+          "AMGN",
+          "Amgen Inc",
+          5.95
+        ],
+        [
+          "V",
+          "Visa Inc Class A",
+          5.82
+        ],
+        [
+          "MSFT",
+          "Microsoft Corp",
+          5.66
+        ],
+        [
+          "AAPL",
+          "Apple Inc",
+          5.39
+        ],
+        [
+          "CAT",
+          "Caterpillar Inc",
+          5.13
+        ],
+        [
+          "JPM",
+          "JPMorgan Chase & Co",
+          4.88
+        ],
+        [
+          "GS",
+          "The Goldman Sachs Group Inc",
+          4.85
+        ],
+        [
+          "SOFR",
+          "Amplify Samsung SOFR ETF",
+          4.31
+        ],
+        [
+          "AXP",
+          "American Express Co",
+          4.22
+        ]
+      ]
+    }
+  ],
+  "QQQ": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (자동)",
+      "note": "자동 추적 시작일 기준 TOP 10",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "AAPL",
+          "Apple Inc",
+          8.8
+        ],
+        [
+          "NVDA",
+          "NVIDIA Corp",
+          6.26
+        ],
+        [
+          "MSFT",
+          "Microsoft Corp",
+          6.16
+        ],
+        [
+          "AMZN",
+          "Amazon.com Inc",
+          4.76
+        ],
+        [
+          "TSLA",
+          "Tesla Inc",
+          3.7
+        ],
+        [
+          "MU",
+          "Micron Technology Inc",
+          3.67
+        ],
+        [
+          "AMD",
+          "Advanced Micro Devices Inc",
+          3.29
+        ],
+        [
+          "META",
+          "Meta Platforms Inc Class A",
+          3.21
+        ],
+        [
+          "WMT",
+          "Walmart Inc",
+          2.97
+        ],
+        [
+          "GOOGL",
+          "Alphabet Inc Class A",
+          2.95
+        ]
+      ]
+    }
+  ]
+}
