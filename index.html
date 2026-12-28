@@ -13,6 +13,7 @@
   --p1:#A8661B; --p2:#C98A3A; --p3:#E0B36A; --p4:#2F5D8A; --p5:#4F7FAF; --p6:#86A9CC; --p7:#17784A; --p8:#4E9E72; --p9:#8CC3A2; --p10:#7A5C8E;
   --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444; --c-SPY:#0891B2;
   --u-eunwoo:#2563EB; --u-beokeum:#DB2777; --u-both:#0F766E;
+  --ok:#15803D; --ok-soft:#DCFCE7;
   --f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
@@ -21,6 +22,7 @@
   --bar:#D79A4E; --bar-partial:#6B5132; --est:#3A2E20; --est-line:#E3A55A; --avg:#8DB4DE; --other:#475569;
   --c-SPY:#22D3EE;
   --u-eunwoo:#3B82F6; --u-beokeum:#EC4899; --u-both:#14B8A6;
+  --ok:#4ADE80; --ok-soft:#14532D;
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all}
@@ -30,7 +32,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:fle
 h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .stamp{font-size:12px;color:var(--muted);text-align:right}
 
-/* 은우 · 버금 · 부부 합산 프로필 전환기 */
+/* 은우 · 버금 · 부부 합산 프로필 전환기 & 동기화 바 */
 .pseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface);gap:3px}
 .pseg button{font:inherit;font-size:13px;font-weight:700;padding:5px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
 .pseg button:hover{color:var(--ink)}
@@ -41,8 +43,13 @@ h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .pbadge.eunwoo{background:var(--u-eunwoo)}
 .pbadge.beokeum{background:var(--u-beokeum)}
 .pbadge.both{background:var(--u-both)}
-.sync-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.sync-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sync-pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.sync-pill.ok{background:var(--ok-soft);color:var(--ok)}
+.sync-pill.warn{background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.sync-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 .sync-btn:hover{border-color:var(--ink)}
+.sync-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:100}
 
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -157,12 +164,17 @@ tr.partial td{background:var(--soft)}
 <div class="toast" id="toast" hidden></div>
 
 <script>
+// ★ 1단계에서 복사한 구글 Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요 ★
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwBG69twlWeeMKqo28kvvvrjLasZMk9rEes_Z0o5VpSNJFukybPm-VGc6ph_JRdPfTiEA/exec';
+
 let DATA, REBAL = {}, CUR_TAB = 'ALL', TR_YRS = 0, ANN_UNIT = 'usd', Q_UNIT = 'usd';
 
 // ---- 은우 · 버금 · 부부 합산 프로필별 종목 & 저장소 ----
 const PROFILES_KEY = 'my_etf_profiles_v2';
 const ACTIVE_PROF_KEY = 'my_etf_active_profile_v1';
 const OLD_SHARES_KEY = 'my_etf_shares_v1';
+const SYNC_PIN_KEY = 'my_etf_sync_pin_v1';
+
 const PROFILE_META = {
   eunwoo:  { label: '은우',     tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM'] },
   beokeum: { label: '버금',     tickers: ['SPY','SCHD','SPYI'] },
@@ -191,6 +203,143 @@ let PROFILES = loadProfiles();
 let CUR_PROFILE = localStorage.getItem(ACTIVE_PROF_KEY) || 'eunwoo';
 if(!PROFILE_META[CUR_PROFILE]) CUR_PROFILE = 'eunwoo';
 
+// ---- 구글 시트 실시간 동기화 상태 ----
+let SYNC_STATE = { cls: '', text: '☁️ 연결 준비 중', needPin: false, saving: false, lastPull: 0 };
+let _saveTimer = null;
+
+const isSyncReady = () => SYNC_URL && SYNC_URL.startsWith('https://script.google.com/');
+const getPin = () => localStorage.getItem(SYNC_PIN_KEY) || '';
+
+function setSyncUI(clsName, text, needPin=false){
+  SYNC_STATE.cls = clsName;
+  SYNC_STATE.text = text;
+  SYNC_STATE.needPin = needPin;
+  const el = document.getElementById('syncPill');
+  if(el){
+    el.className = 'sync-pill ' + clsName;
+    el.textContent = text;
+    el.onclick = needPin ? () => askPin(true) : null;
+  }
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+}
+
+window.askPin = async (andPull=true) => {
+  const input = prompt('구글 시트 동기화 비밀번호(PIN)를 입력하세요 (기기당 1회만 입력):', getPin());
+  if(input === null) return false;
+  localStorage.setItem(SYNC_PIN_KEY, input.trim());
+  if(andPull) await pullFromSheet(true);
+  return true;
+};
+
+async function pullFromSheet(showNotice=false){
+  if(!isSyncReady()){
+    setSyncUI('', '⚙️ 시트 미연결 (브라우저 저장)');
+    return;
+  }
+  setSyncUI('', '🔄 시트 불러오는 중...');
+  try{
+    const url = `${SYNC_URL}?pin=${encodeURIComponent(getPin())}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-cache' });
+    const json = await res.json();
+    if(!json.ok){
+      if(json.error === 'PIN_REQUIRED'){
+        setSyncUI('warn', '🔒 비밀번호 입력 필요 (클릭)', true);
+        if(showNotice){
+          const ok = await askPin(false);
+          if(ok) return pullFromSheet(true);
+        }
+        return;
+      }
+      throw new Error(json.error || '동기화 실패');
+    }
+    SYNC_STATE.lastPull = Date.now();
+    if(json.empty){
+      setSyncUI('warn', '☁️ 시트 비어있음 · 저장을 눌러주세요');
+      if(showNotice) showToast('시트가 아직 비어 있습니다. [☁️ 저장]을 눌러 현재 수량을 올려주세요');
+      return;
+    }
+    if(json.profiles && json.profiles.eunwoo && json.profiles.beokeum){
+      PROFILES = json.profiles;
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
+      const hhmm = (json.updated || '').slice(11, 16);
+      setSyncUI('ok', `☁️ 동기화됨${hhmm ? ' ('+hhmm+')' : ''}`);
+      if(DATA) render();
+      if(showNotice) showToast('구글 시트에서 최신 수량을 불러왔습니다');
+    }
+  }catch(err){
+    setSyncUI('warn', '⚠️ 시트 연결 오류');
+    if(showNotice) showToast('시트 불러오기 실패: ' + err.message);
+  }
+}
+
+window.pushToSheet = async (profArg, showNotice=false) => {
+  if(!isSyncReady()){
+    if(showNotice) showToast('index.html에 구글 웹 앱 URL을 먼저 붙여넣어 주세요');
+    return;
+  }
+  const target = profArg || (CUR_PROFILE === 'both' ? 'all' : CUR_PROFILE);
+  const payload = {
+    profile: target,
+    shares: target === 'all' ? PROFILES : PROFILES[target],
+    pin: getPin()
+  };
+  SYNC_STATE.saving = true;
+  setSyncUI('', '☁️ 시트에 저장 중...');
+  try{
+    // text/plain 으로 보내야 Apps Script CORS 사전요청(OPTIONS) 없이 즉시 응답됨
+    const res = await fetch(SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if(!json.ok){
+      if(json.error === 'PIN_REQUIRED'){
+        setSyncUI('warn', '🔒 비밀번호 입력 필요 (클릭)', true);
+        const ok = await askPin(false);
+        if(ok) return pushToSheet(target, showNotice);
+        return;
+      }
+      throw new Error(json.error || '저장 실패');
+    }
+    if(json.profiles){
+      // 상대방이 수정한 최신 수량도 함께 병합 반영
+      PROFILES = json.profiles;
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
+    }
+    SYNC_STATE.lastPull = Date.now();
+    const hhmm = (json.updated || '').slice(11, 16);
+    setSyncUI('ok', `☁️ 저장 완료${hhmm ? ' ('+hhmm+')' : ''}`);
+    if(showNotice) showToast('구글 시트에 저장했습니다 (모든 기기 즉시 반영)');
+  }catch(err){
+    setSyncUI('warn', '⚠️ 저장 실패 (재시도 클릭)');
+    if(showNotice) showToast('시트 저장 실패: ' + err.message);
+  }finally{
+    SYNC_STATE.saving = false;
+  }
+};
+
+function schedulePush(prof){
+  if(!isSyncReady()) return;
+  setSyncUI('', '⏳ 변경됨 (자동 저장 대기...)');
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => pushToSheet(prof, false), 1000);
+}
+
+// 다른 기기에서 수정 후 탭으로 돌아오면 자동으로 최신 수량 동기화
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && isSyncReady() && !SYNC_STATE.saving && !_saveTimer){
+    if(Date.now() - SYNC_STATE.lastPull > 15000) pullFromSheet(false);
+  }
+});
+
 const activeTickers = () => {
   const list = PROFILE_META[CUR_PROFILE].tickers;
   return DATA && DATA.etfs ? list.filter(t => DATA.etfs[t]) : list;
@@ -201,49 +350,6 @@ const getShares = tk => CUR_PROFILE === 'both'
   ? getOwnShares('eunwoo', tk) + getOwnShares('beokeum', tk)
   : getOwnShares(CUR_PROFILE, tk);
 const profLabel = () => PROFILE_META[CUR_PROFILE].label;
-
-// URL-safe Base64 (카톡 공유 시 기호 깨짐 방지)
-const encSync = obj => btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const decSync = s => {
-  let b = s.replace(/-/g,'+').replace(/_/g,'/');
-  while(b.length % 4) b += '=';
-  return JSON.parse(atob(b));
-};
-
-function showToast(msg){
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.hidden = false;
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
-}
-
-function applySyncFromUrl(){
-  const sp = new URLSearchParams(location.search).get('sync');
-  if(!sp) return false;
-  try{
-    const obj = decSync(sp);
-    if(obj && obj.eunwoo && obj.beokeum){
-      if(obj.beokeum.SPY == null) obj.beokeum.SPY = 0;
-      PROFILES = obj;
-      localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
-      history.replaceState(null, '', location.pathname);
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-
-window.copySyncLink = () => {
-  const url = `${location.origin}${location.pathname}?sync=${encSync(PROFILES)}`;
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url)
-      .then(() => showToast('은우·버금 보유수량 공유 링크를 복사했습니다'))
-      .catch(() => prompt('아래 링크를 복사해 상대방에게 보내세요:', url));
-  } else {
-    prompt('아래 링크를 복사해 상대방에게 보내세요:', url);
-  }
-};
 
 function renderProfileSeg(){
   $('profileSeg').innerHTML = ['eunwoo','beokeum','both'].map(k =>
@@ -269,7 +375,6 @@ const fmtD = s => s ? (s.slice(0,4) + '.' + s.slice(5,7) + '.' + s.slice(8,10)) 
 const col = tk => `var(--c-${tk})`;
 const cls = v => v > 0.005 ? 'up' : v < -0.005 ? 'down' : 'flat';
 
-// 원본 사이트와 동일한 분할 보정 함수 (amt / split)
 const splitFactor = (tk, ex) => ((DATA.splits && DATA.splits[tk]) || [])
   .filter(s => ex < s.date)
   .reduce((f, s) => f * s.ratio, 1);
@@ -292,7 +397,6 @@ document.addEventListener('pointerdown', e => {
 });
 
 async function boot(){
-  const synced = applySyncFromUrl();
   renderProfileSeg();
   try{
     const [r1, r2] = await Promise.all([
@@ -305,7 +409,7 @@ async function boot(){
     $('stamp').innerHTML = `기준 환율 <b>${won(DATA.fx)}</b> / $1<br>갱신 <b>${DATA.updated}</b>`;
     renderTabs();
     render();
-    if(synced) showToast('공유받은 은우·버금 보유수량을 불러와 저장했습니다');
+    pullFromSheet(false);
   }catch(e){
     $('app').innerHTML = `<div class="panel">데이터(<code>data/dashboard.json</code>)를 불러오지 못했습니다. GitHub Actions를 먼저 1회 실행해 주세요. (${e.message})</div>`;
   }
@@ -331,11 +435,13 @@ function renderOverview(){
     <section class="sec">
       <div class="sec-head">
         <h2><span class="pbadge ${CUR_PROFILE}">${profLabel()}</span>보유수량 & 월별 예상 배당금</h2>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-          <span class="cap">${isBoth ? '은우·버금 보유 종목(6종)을 모두 합산해 보여줍니다 (수정은 각자 탭에서)' : '수량을 입력하면 자동 저장됩니다 (미국 세후 15% 차감)'}</span>
-          <button type="button" class="sync-btn" onclick="copySyncLink()">🔗 수량 공유 링크 복사</button>
+        <div class="sync-bar">
+          <span id="syncPill" class="sync-pill ${SYNC_STATE.cls}">${SYNC_STATE.text}</span>
+          <button type="button" class="sync-btn" onclick="pullFromSheet(true)">🔄 불러오기</button>
+          <button type="button" class="sync-btn primary" onclick="pushToSheet(null, true)">☁️ 저장</button>
         </div>
       </div>
+      <span class="cap">${isBoth ? '은우·버금 보유 종목(6종)을 모두 합산해 보여줍니다 · 수정은 각자 탭에서 입력하면 1초 뒤 자동 저장됩니다' : '수량을 바꾸면 1초 뒤 구글 시트에 자동 저장되어 모든 기기에 반영됩니다 (미국 세후 15% 차감)'}</span>
       <div class="panel" style="display:flex;flex-direction:column;gap:16px">
         <div class="grid-5" id="shareInputs"></div>
         <div class="kpis" id="portKpis"></div>
@@ -365,6 +471,11 @@ function renderOverview(){
     </section>
   `;
 
+  if(SYNC_STATE.needPin){
+    const pill = $('syncPill');
+    if(pill) pill.onclick = () => askPin(true);
+  }
+
   $('shareInputs').innerHTML = tks.map(t => {
     const e = DATA.etfs[t], qty = getShares(t);
     const inEw = PROFILE_META.eunwoo.tickers.includes(t);
@@ -389,6 +500,7 @@ window.updateShare = (tk, val) => {
   PROFILES[CUR_PROFILE][tk] = Math.max(0, Number(val) || 0);
   localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
   calcPortfolio();
+  schedulePush(CUR_PROFILE);
 };
 
 function calcPortfolio(){
