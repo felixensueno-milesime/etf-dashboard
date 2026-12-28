@@ -11,6 +11,11 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
+# 주식분할 이력 (정확한 원배당 분할 보정용)
+SPLITS = {
+    "SCHD": [{"date": "2024-10-11", "ratio": 3}],
+}
+
 ETFS = {
     "SCHD": {"name": "Schwab U.S. Dividend Equity", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (다음 월요일 적용)", "kr": {"ticker": "458730.KS", "name": "TIGER 미국배당다우존스", "fee": 0.01}},
     "SPYI": {"name": "NEOS S&P 500 High Income", "freq": 12, "rebal": "S&P 500 구성 및 월간 콜옵션 롤오버 (액티브 운용)", "kr": None},
@@ -70,6 +75,47 @@ def _parse_holdings_df(df):
     items.sort(key=lambda x: x[2], reverse=True)
     return items
 
+# ---- 나스닥 공식 배당 API (소수점 오차 없는 정밀 배당 수집) ----
+def fetch_nasdaq_dividends(ticker, close_map):
+    try:
+        url = f"https://api.nasdaq.com/api/quote/{ticker}/dividends?assetclass=etf"
+        h = {**HEADERS, "Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}
+        r = requests.get(url, headers=h, timeout=15)
+        r.raise_for_status()
+        rows = (((r.json() or {}).get("data") or {}).get("dividends") or {}).get("rows") or []
+        if not rows:
+            return None
+        splits = SPLITS.get(ticker, [])
+        out = []
+        for x in rows:
+            ex_raw = x.get("exOrEffDate")
+            amt_raw = str(x.get("amount", "")).replace("$", "").replace(",", "").strip()
+            if not ex_raw or ex_raw == "N/A" or not amt_raw:
+                continue
+            dt = datetime.strptime(ex_raw, "%m/%d/%Y").strftime("%Y-%m-%d")
+            amt = float(amt_raw)
+            if amt <= 0:
+                continue
+            # 분할 이전 원배당을 정확히 분할 비율로 나눔
+            for sp in splits:
+                if dt < sp["date"]:
+                    amt = amt / sp["ratio"]
+            out.append([dt, round(amt, 6), close_map.get(dt)])
+        out.sort(key=lambda z: z[0])
+        # 동일 배당락일 중복 합산
+        merged = {}
+        for dt, amt, cl in out:
+            if dt in merged:
+                merged[dt][1] = round(merged[dt][1] + amt, 6)
+            else:
+                merged[dt] = [dt, amt, cl]
+        res = list(merged.values())
+        print(f"[{ticker}] Dividends source: Nasdaq 공식 API ({len(res)} rows)")
+        return res
+    except Exception as ex:
+        print(f"[WARN] Nasdaq dividends failed for {ticker}: {ex}")
+        return None
+
 # ---- 5개 운용사 공식 홈페이지 전체 종목 수집기 ----
 def fetch_official_schd():
     r = requests.get("https://www.schwabassetmanagement.com/allholdings/SCHD", headers=HEADERS, timeout=20)
@@ -107,12 +153,7 @@ def fetch_official_spym():
 
 def fetch_official_qqqm():
     url = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46138G649/holdings/fund?idType=cusip&productType=ETF"
-    invesco_headers = {
-        **HEADERS,
-        "Accept": "application/json, text/plain, */*",
-        "Referer": "https://www.invesco.com/",
-        "Origin": "https://www.invesco.com",
-    }
+    invesco_headers = {**HEADERS, "Accept": "application/json, text/plain, */*", "Referer": "https://www.invesco.com/", "Origin": "https://www.invesco.com"}
     r = requests.get(url, headers=invesco_headers, timeout=20)
     r.raise_for_status()
     data = r.json()
@@ -149,16 +190,11 @@ def fetch_csv_from_page(page_url, keyword=""):
 
 def fetch_official_holdings(ticker):
     try:
-        if ticker == "SCHD":
-            return fetch_official_schd(), "Schwab 공식 홈페이지"
-        if ticker == "SPYM":
-            return fetch_official_spym(), "State Street 공식 홈페이지"
-        if ticker == "QQQM":
-            return fetch_official_qqqm(), "Invesco 공식 API"
-        if ticker == "DIVO":
-            return fetch_csv_from_page("https://amplifyetfs.com/divo-holdings/"), "Amplify 공식 홈페이지"
-        if ticker == "SPYI":
-            return fetch_csv_from_page("https://neosfunds.com/spyi/", "spyi"), "NEOS 공식 홈페이지"
+        if ticker == "SCHD": return fetch_official_schd(), "Schwab 공식 홈페이지"
+        if ticker == "SPYM": return fetch_official_spym(), "State Street 공식 홈페이지"
+        if ticker == "QQQM": return fetch_official_qqqm(), "Invesco 공식 API"
+        if ticker == "DIVO": return fetch_csv_from_page("https://amplifyetfs.com/divo-holdings/"), "Amplify 공식 홈페이지"
+        if ticker == "SPYI": return fetch_csv_from_page("https://neosfunds.com/spyi/", "spyi"), "NEOS 공식 홈페이지"
     except Exception as ex:
         print(f"[WARN] Official fetch failed for {ticker}: {ex}")
     return [], None
@@ -203,8 +239,7 @@ def update_rebalance_log(rebal_list, items, sectors, today, source):
     rebal_list = list(rebal_list or [])
     if not rebal_list:
         rebal_list.append({
-            "date": today,
-            "kind": f"초기 기준 기록 ({source})",
+            "date": today, "kind": f"초기 기준 기록 ({source})",
             "note": f"자동 추적 시작 · 출처: {source}",
             "in": [], "out": [], "sec_in": [], "sec_out": [],
             "top": top, "sectors": sectors
@@ -231,8 +266,7 @@ def update_rebalance_log(rebal_list, items, sectors, today, source):
     if in_list or out_list or max_diff >= 0.5 or sec_in or sec_out:
         kind = "종목 변동 감지" if (in_list or out_list) else "비중 변동 감지"
         rebal_list.append({
-            "date": today,
-            "kind": f"{kind} ({source})",
+            "date": today, "kind": f"{kind} ({source})",
             "note": f"직전 기록({last.get('date')}) 대비 자동 감지 · 출처: {source}",
             "in": in_list, "out": out_list, "sec_in": sec_in, "sec_out": sec_out,
             "top": top, "sectors": sectors
@@ -263,16 +297,18 @@ def fetch_etf(ticker, meta, prev_history, today):
     prices = [[d.strftime("%Y-%m-%d"), round(float(r["Close"]), 2), round(float(r["Adj Close"]), 4)] for d, r in sub.iterrows()]
     close_map = {r[0]: r[1] for r in prices}
 
-    divs_s = hist["Dividends"][hist["Dividends"] > 0]
-    divs = [[d.strftime("%Y-%m-%d"), round(float(v), 4), close_map.get(d.strftime("%Y-%m-%d"))] for d, v in divs_s.items()]
+    # 1순위: Nasdaq 공식 배당 API, 2순위: Yahoo Finance
+    divs = fetch_nasdaq_dividends(ticker, close_map)
+    if not divs:
+        divs_s = hist["Dividends"][hist["Dividends"] > 0]
+        divs = [[d.strftime("%Y-%m-%d"), round(float(v), 6), close_map.get(d.strftime("%Y-%m-%d"))] for d, v in divs_s.items()]
 
     last_price = round(float(hist["Close"].dropna().iloc[-1]), 2)
-    one_yr_ago = hist.index.max() - pd.DateOffset(days=366)
-    ttm_divs = divs_s[divs_s.index > one_yr_ago]
-    ttm = round(float(ttm_divs.sum()), 4)
+    one_yr_ago = (hist.index.max() - pd.DateOffset(days=366)).strftime("%Y-%m-%d")
+    ttm_divs = [r for r in divs if r[0] > one_yr_ago]
+    ttm = round(sum(r[1] for r in ttm_divs), 4)
     yld = round(ttm / last_price * 100, 2) if last_price else 0.0
 
-    # 공식/공시 수익률 정보
     sec_yield = None
     try:
         info = t.info or {}
@@ -283,8 +319,9 @@ def fetch_etf(ticker, meta, prev_history, today):
         pass
 
     monthly_est = [0.0] * 12
-    for d, v in ttm_divs.items():
-        monthly_est[d.month - 1] = round(monthly_est[d.month - 1] + float(v), 4)
+    for r in ttm_divs:
+        m_idx = int(r[0][5:7]) - 1
+        monthly_est[m_idx] = round(monthly_est[m_idx] + r[1], 4)
 
     items, sectors, source = get_holdings(ticker, t)
     ym = today[:7]
@@ -292,10 +329,8 @@ def fetch_etf(ticker, meta, prev_history, today):
     if items:
         snap = {"month": ym, "asOf": today, "source": source, "top": items[:10], "sectors": sectors}
         idx = next((i for i, x in enumerate(hm) if x.get("month") == ym), None)
-        if idx is not None:
-            hm[idx] = snap
-        else:
-            hm.append(snap)
+        if idx is not None: hm[idx] = snap
+        else: hm.append(snap)
 
     kr_data = None
     if meta["kr"]:
@@ -311,43 +346,24 @@ def fetch_etf(ticker, meta, prev_history, today):
             k_1y = kh[kh.index >= (kh.index.max() - pd.DateOffset(years=1))]["Adj Close"].dropna()
             k_tr1y = round((float(k_1y.iloc[-1]) / float(k_1y.iloc[0]) - 1) * 100, 2) if len(k_1y) > 1 else None
             kr_data = {
-                "ticker": meta["kr"]["ticker"].replace(".KS", ""),
-                "name": meta["kr"]["name"],
-                "fee": meta["kr"]["fee"],
-                "price": k_price,
-                "ttm": k_ttm,
-                "count": int(len(k_ttm_s)),
-                "yield": k_yld,
-                "tr1y": k_tr1y,
+                "ticker": meta["kr"]["ticker"].replace(".KS", ""), "name": meta["kr"]["name"],
+                "fee": meta["kr"]["fee"], "price": k_price, "ttm": k_ttm,
+                "count": int(len(k_ttm_s)), "yield": k_yld, "tr1y": k_tr1y,
             }
 
     next_div = estimate_next_div(divs[-1][0], meta["freq"]) if divs else None
 
     return {
-        "ticker": ticker,
-        "name": meta["name"],
-        "freq": meta["freq"],
-        "rebal_desc": meta["rebal"],
-        "price": last_price,
-        "ttm": ttm,
-        "yield": yld,
-        "sec_yield": sec_yield,
-        "next_div": next_div,
-        "monthly_est": monthly_est,
-        "prices": prices,
-        "dividends": divs,
+        "ticker": ticker, "name": meta["name"], "freq": meta["freq"], "rebal_desc": meta["rebal"],
+        "price": last_price, "ttm": ttm, "yield": yld, "sec_yield": sec_yield,
+        "next_div": next_div, "monthly_est": monthly_est, "prices": prices, "dividends": divs,
         "holdings": {"asOf": today, "source": source, "items": items, "sectors": sectors},
-        "holdings_monthly": hm,
-        "kr": kr_data,
-        "_adj": hist["Adj Close"].dropna(),
-        "_items": items,
-        "_sectors": sectors,
-        "_source": source,
+        "holdings_monthly": hm, "kr": kr_data,
+        "_adj": hist["Adj Close"].dropna(), "_items": items, "_sectors": sectors, "_source": source,
     }
 
 def main():
     today = datetime.now(KST).strftime("%Y-%m-%d")
-
     prev_data = {}
     if os.path.exists("data/dashboard.json"):
         try:
@@ -368,15 +384,12 @@ def main():
 
     fx = get_fx()
     out_etfs, adj_map = {}, {}
-
     for tk, meta in ETFS.items():
         prev_hm = prev_data.get(tk, {}).get("holdings_monthly", [])
         res = fetch_etf(tk, meta, prev_hm, today)
         if res:
             adj_map[tk] = res.pop("_adj")
-            items = res.pop("_items")
-            secs = res.pop("_sectors")
-            src = res.pop("_source")
+            items, secs, src = res.pop("_items"), res.pop("_sectors"), res.pop("_source")
             rebal_data[tk] = update_rebalance_log(rebal_data.get(tk, []), items, secs, today, src)
             out_etfs[tk] = res
 
@@ -385,15 +398,8 @@ def main():
 
     payload = {
         "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
-        "fx": fx,
-        "withholding": 0.15,
-        "tickers": list(ETFS.keys()),
-        "etfs": out_etfs,
-        "tr_compare": {
-            "start": tr_rows[0][0] if tr_rows else "",
-            "asOf": tr_rows[-1][0] if tr_rows else "",
-            "rows": tr_rows,
-        },
+        "fx": fx, "withholding": 0.15, "tickers": list(ETFS.keys()), "etfs": out_etfs,
+        "tr_compare": {"start": tr_rows[0][0] if tr_rows else "", "asOf": tr_rows[-1][0] if tr_rows else "", "rows": tr_rows},
     }
 
     os.makedirs("data", exist_ok=True)
