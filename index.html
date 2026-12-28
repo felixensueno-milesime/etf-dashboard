@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 ETF 배당 대시보드 · SCHD·SPYI·SPYM·DIVO·QQQ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#15202B; --muted:#64748B; --line:#E2E8F0; --soft:#F1F5F9;
+  --up:#D9383A; --up-soft:#FEE2E2; --down:#2563EB; --down-soft:#DBEAFE; --accent:#0F766E;
+  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQ:#EF4444;
+  --f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F172A; --surface:#1E293B; --ink:#F1F5F9; --muted:#94A3B8; --line:#334155; --soft:#0F172A;
+  --up:#F87171; --up-soft:#451A1A; --down:#60A5FA; --down-soft:#172554; --accent:#2DD4BF;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.stamp{font-size:12px;color:var(--muted);text-align:right}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer}
+.tabs button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h2{margin:0;font-size:18px}
+.cap{font-size:12.5px;color:var(--muted)}
+.grid-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card label{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.card input{width:100%;font:inherit;font-size:16px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .t{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;padding:5px 11px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button.active{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);text-align:right;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.up{color:var(--up);font-weight:600} .down{color:var(--down);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--f);fill:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>내 ETF 배당 대시보드</h1>
+      <span class="cap">SCHD · SPYI · SPYM · DIVO · QQQ 통합 관리</span>
+    </div>
+    <div class="stamp" id="stamp">불러오는 중...</div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="app" style="display:flex;flex-direction:column;gap:24px"></main>
+</div>
+
+<script>
+let DATA, CUR_TAB = 'ALL', TR_YRS = 0, DIV_UNIT = 'krw_net';
+const SHARES_KEY = 'my_etf_shares_v1';
+let SHARES = JSON.parse(localStorage.getItem(SHARES_KEY) || '{"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQ":10}');
+
+const $ = id => document.getElementById(id);
+const usd = (v, d=2) => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
+const pct = (v, d=1) => (v>0?'+':v<0?'−':'') + Math.abs(v).toFixed(d) + '%';
+const col = tk => `var(--c-${tk})`;
+
+async function boot(){
+  try{
+    const r = await fetch('data/dashboard.json', {cache:'no-cache'});
+    if(!r.ok) throw new Error(r.status);
+    DATA = await r.json();
+    $('stamp').innerHTML = `기준 환율 <b>${won(DATA.fx)}</b> / $1<br>갱신 <b>${DATA.updated}</b>`;
+    renderTabs();
+    render();
+  }catch(e){
+    $('app').innerHTML = `<div class="panel">데이터(<code>data/dashboard.json</code>)를 불러오지 못했습니다. GitHub Actions를 먼저 1회 실행해 주세요. (${e.message})</div>`;
+  }
+}
+
+function renderTabs(){
+  const list = [['ALL','📊 통합 & 배당 시뮬레이터'], ...DATA.tickers.map(t => [t, t])];
+  $('tabs').innerHTML = list.map(([k, l]) =>
+    `<button class="${CUR_TAB===k?'active':''}" onclick="setTab('${k}')">${l}</button>`
+  ).join('');
+}
+window.setTab = k => { CUR_TAB = k; renderTabs(); render(); };
+
+function render(){
+  if(CUR_TAB === 'ALL') renderOverview();
+  else renderDetail(CUR_TAB);
+}
+
+// ---- 1. 통합 대시보드 & 보유수량 월별 배당 합산기
+function renderOverview(){
+  const tks = DATA.tickers;
+  $('app').innerHTML = `
+    <section class="sec">
+      <div class="sec-head">
+        <h2>내 보유수량 & 월별 예상 배당금</h2>
+        <span class="cap">수량을 입력하면 자동 저장되며, 최근 1년 실제 배당월 패턴으로 계산합니다 (미국 세후 15% 차감)</span>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:16px">
+        <div class="grid-5" id="shareInputs"></div>
+        <div class="kpis" id="portKpis"></div>
+        <div class="scroll"><svg id="monthChart" style="width:100%;min-width:600px"></svg></div>
+        <div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i>${t}</span>`).join('')}</div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>5종 배당 재투자(TR) 누적 수익률 비교</h2>
+        <div class="seg" id="trSeg">
+          <button class="${TR_YRS===1?'active':''}" onclick="setTrYrs(1)">1년</button>
+          <button class="${TR_YRS===3?'active':''}" onclick="setTrYrs(3)">3년</button>
+          <button class="${TR_YRS===0?'active':''}" onclick="setTrYrs(0)">전체</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="scroll"><svg id="trChart" style="width:100%;min-width:600px"></svg></div>
+        <div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i>${t} (${DATA.etfs[t].freq===12?'월배당':'분기'})</span>`).join('')}</div>
+        <div class="scroll" style="margin-top:14px"><table id="trTable"></table></div>
+      </div>
+    </section>
+  `;
+
+  $('shareInputs').innerHTML = tks.map(t => {
+    const e = DATA.etfs[t];
+    return `<div class="card">
+      <label><span><i class="dot" style="background:${col(t)}"></i>${t}</span><span class="cap">${usd(e.price)}</span></label>
+      <input type="number" min="0" step="1" value="${SHARES[t]||0}" oninput="updateShare('${t}', this.value)">
+      <span class="cap">분배율 ${e.yield.toFixed(2)}% · ${e.freq===12?'월배당':'분기'}</span>
+    </div>`;
+  }).join('');
+
+  calcPortfolio();
+  drawTR();
+}
+
+window.updateShare = (tk, val) => {
+  SHARES[tk] = Math.max(0, Number(val) || 0);
+  localStorage.setItem(SHARES_KEY, JSON.stringify(SHARES));
+  calcPortfolio();
+};
+
+function calcPortfolio(){
+  const fx = DATA.fx, net = 1 - DATA.withholding, tks = DATA.tickers;
+  let totalUsd = 0, annualGross = 0;
+  const byMonth = Array.from({length:12}, () => ({}));
+
+  tks.forEach(t => {
+    const qty = SHARES[t] || 0, e = DATA.etfs[t];
+    totalUsd += qty * e.price;
+    annualGross += qty * e.ttm;
+    e.monthly_est.forEach((mAmt, i) => {
+      byMonth[i][t] = qty * mAmt * fx * net; // 원화 세후
+    });
+  });
+
+  const annualNetKrw = annualGross * fx * net;
+  const portYld = totalUsd > 0 ? (annualGross / totalUsd * 100) : 0;
+
+  $('portKpis').innerHTML = `
+    <div class="kpi"><div class="t">총 평가금액</div><div class="v">${won(totalUsd * fx)}</div><div class="s">${usd(totalUsd)}</div></div>
+    <div class="kpi"><div class="t">연간 예상 배당금 (세후)</div><div class="v up">${won(annualNetKrw)}</div><div class="s">세전 ${usd(annualGross)} · 가중 분배율 ${portYld.toFixed(2)}%</div></div>
+    <div class="kpi"><div class="t">월평균 예상 배당금 (세후)</div><div class="v">${won(annualNetKrw / 12)}</div><div class="s">미국 배당소득세 15% 차감 기준</div></div>
+  `;
+
+  // 1~12월 누적 막대 SVG
+  const W = 960, H = 260, pl = 64, pr = 16, pt = 28, pb = 28;
+  const totals = byMonth.map(m => Object.values(m).reduce((a,b)=>a+b, 0));
+  const maxV = Math.max(...totals, 10000) * 1.15;
+  const yS = v => pt + (H - pt - pb) * (1 - v / maxV);
+  const cw = (W - pl - pr) / 12, bw = cw * 0.56;
+
+  let s = '';
+  for(let i=0; i<=4; i++){
+    const v = maxV * i / 4, y = yS(v);
+    s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>
+          <text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
+  }
+  byMonth.forEach((m, i) => {
+    const x = pl + cw * i + (cw - bw) / 2;
+    let acc = 0;
+    tks.forEach(t => {
+      const v = m[t] || 0;
+      if(v <= 0) return;
+      const y1 = yS(acc), y2 = yS(acc + v);
+      s += `<rect x="${x}" y="${y2}" width="${bw}" height="${y1-y2}" fill="${col(t)}"><title>${i+1}월 ${t}: ${won(v)}</title></rect>`;
+      acc += v;
+    });
+    if(totals[i] > 0){
+      s += `<text x="${x+bw/2}" y="${yS(totals[i])-6}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">${(totals[i]/10000).toFixed(1)}만</text>`;
+    }
+    s += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12">${i+1}월</text>`;
+  });
+  const svg = $('monthChart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+
+window.setTrYrs = y => { TR_YRS = y; renderOverview(); };
+
+function drawTR(){
+  const rows = DATA.tr_compare.rows, tks = DATA.tickers;
+  if(!rows.length) return;
+  const last = rows[rows.length-1];
+  const getStart = yrs => {
+    if(!yrs) return 0;
+    const d = new Date(last[0]); d.setFullYear(d.getFullYear()-yrs);
+    const f = d.toISOString().slice(0,10);
+    const idx = rows.findIndex(r => r[0] >= f);
+    return idx < 0 ? 0 : idx;
+  };
+  const sub = rows.slice(getStart(TR_YRS)), b = sub[0];
+  const step = Math.max(1, Math.ceil(sub.length / 400));
+  const pts = sub.filter((_,i) => i%step===0 || i===sub.length-1);
+
+  const W = 960, H = 300, pl = 50, pr = 90, pt = 18, pb = 28;
+  const vals = pts.flatMap(r => tks.map((_,j) => (r[j+1]/b[j+1]-1)*100));
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals) * 1.05 || 10;
+  const t0 = +new Date(pts[0][0]), t1 = +new Date(last[0]);
+  const xS = d => pl + (W-pl-pr)*(+new Date(d)-t0)/(t1-t0 || 1);
+  const yS = v => pt + (H-pt-pb)*(hi-v)/(hi-lo || 1);
+
+  let s = `<line x1="${pl}" x2="${W-pr}" y1="${yS(0)}" y2="${yS(0)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  tks.forEach((tk, j) => {
+    const dPath = pts.map((r,i) => `${i?'L':'M'}${xS(r[0]).toFixed(1)} ${yS((r[j+1]/b[j+1]-1)*100).toFixed(1)}`).join('');
+    const endV = (last[j+1]/b[j+1]-1)*100;
+    s += `<path d="${dPath}" fill="none" stroke="${col(tk)}" stroke-width="2"/>`;
+    s += `<text x="${W-pr+6}" y="${yS(endV)+4}" font-size="11" font-weight="700" style="fill:${col(tk)}">${tk} ${pct(endV,0)}</text>`;
+  });
+  const svg = $('trChart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+
+  // 기간별 요약표
+  const periods = [[1,'1년'],[3,'3년'],[0,'전체(SPYI 상장~)']];
+  $('trTable').innerHTML = `<thead><tr><th>ETF</th>${periods.map(p=>`<th>${p[1]}</th>`).join('')}<th>현재 분배율</th></tr></thead><tbody>` +
+    tks.map((tk, j) => `<tr><td><i class="dot" style="background:${col(tk)}"></i><b>${tk}</b></td>` +
+      periods.map(([y]) => {
+        const a = rows[getStart(y)], v = (last[j+1]/a[j+1]-1)*100;
+        return `<td class="${v>=0?'up':'down'}">${pct(v,1)}</td>`;
+      }).join('') + `<td>${DATA.etfs[tk].yield.toFixed(2)}%</td></tr>`).join('') + `</tbody>`;
+}
+
+// ---- 2. 개별 ETF 상세 탭
+function renderDetail(tk){
+  const e = DATA.etfs[tk], fx = DATA.fx, net = 1 - DATA.withholding;
+  const krHtml = e.kr ? `
+    <section class="sec">
+      <div class="sec-head"><h2>국내상장 ETF 비교</h2><span class="cap">동일 지수·전략 국내 상장 상품과 비교</span></div>
+      <div class="panel scroll">
+        <table>
+          <thead><tr><th>종목명</th><th>현재가</th><th>총보수</th><th>12개월 분배금</th><th>12개월 분배율</th><th>최근 1년 TR</th></tr></thead>
+          <tbody>
+            <tr><td><b>${e.kr.name}</b> <span class="cap">${e.kr.ticker}</span></td><td>${won(e.kr.price)}</td><td>${e.kr.fee}%</td><td>${won(e.kr.ttm)} (${e.kr.count}회)</td><td><b>${e.kr.yield.toFixed(2)}%</b></td><td class="${(e.kr.tr1y||0)>=0?'up':'down'}">${e.kr.tr1y!=null?pct(e.kr.tr1y,1):'-'}</td></tr>
+            <tr style="background:var(--soft)"><td><b>${tk}</b> <span class="cap">미국 직투</span></td><td>${usd(e.price)}</td><td>-</td><td>${usd(e.ttm,3)}</td><td><b>${e.yield.toFixed(2)}%</b></td><td>상단 통합 탭 참조</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>` : '';
+
+  $('app').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="t">${e.name}</div><div class="v">${usd(e.price)}</div><div class="s">약 ${won(e.price*fx)}</div></div>
+      <div class="kpi"><div class="t">최근 12개월 배당금 (TTM)</div><div class="v">${usd(e.ttm,3)}</div><div class="s">세후 약 ${won(e.ttm*fx*net)} / 주</div></div>
+      <div class="kpi"><div class="t">12개월 분배율</div><div class="v up">${e.yield.toFixed(2)}%</div><div class="s">${e.freq===12?'월배당 (연 12회)':'분기배당 (연 4회)'}</div></div>
+    </div>
+
+    <section class="sec">
+      <div class="sec-head"><h2>주가 vs 배당 재투자(TR) 흐름</h2><span class="cap">최근 10년 (또는 상장 이후)</span></div>
+      <div class="panel">
+        <div class="scroll"><svg id="priceChart" style="width:100%;min-width:600px"></svg></div>
+        <div class="legend"><span><i class="dot" style="background:var(--ink)"></i>주가(종가)</span><span><i class="dot" style="background:${col(tk)}"></i>배당 재투자 시</span></div>
+      </div>
+    </section>
+
+    ${krHtml}
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>최근 배당 지급 이력</h2>
+        <div class="seg">
+          <button class="${DIV_UNIT==='usd'?'active':''}" onclick="setDivUnit('usd')">USD</button>
+          <button class="${DIV_UNIT==='krw'?'active':''}" onclick="setDivUnit('krw')">원화 세전</button>
+          <button class="${DIV_UNIT==='krw_net'?'active':''}" onclick="setDivUnit('krw_net')">원화 세후</button>
+        </div>
+      </div>
+      <div class="panel scroll"><table id="divTable"></table></div>
+    </section>
+  `;
+
+  // 주가 + TR 차트
+  const ps = e.prices, p0 = ps[0], end = ps[ps.length-1], k = p0[1]/p0[2];
+  const step = Math.max(1, Math.ceil(ps.length/400));
+  const pts = ps.filter((_,i) => i%step===0 || i===ps.length-1);
+  const W = 960, H = 260, pl = 52, pr = 64, pt = 16, pb = 24;
+  const vals = pts.flatMap(r => [r[1], r[2]*k]);
+  const lo = Math.min(...vals)*0.95, hi = Math.max(...vals)*1.05;
+  const t0 = +new Date(pts[0][0]), t1 = +new Date(end[0]);
+  const xS = d => pl + (W-pl-pr)*(+new Date(d)-t0)/(t1-t0 || 1);
+  const yS = v => pt + (H-pt-pb)*(hi-v)/(hi-lo || 1);
+  const path = f => pts.map((r,i) => `${i?'L':'M'}${xS(r[0]).toFixed(1)} ${yS(f(r)).toFixed(1)}`).join('');
+
+  const svg = $('priceChart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <path d="${path(r=>r[2]*k)}" fill="none" stroke="${col(tk)}" stroke-width="2"/>
+    <path d="${path(r=>r[1])}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+    <text x="${W-pr+6}" y="${yS(end[2]*k)+4}" font-size="11" font-weight="700" style="fill:${col(tk)}">${usd(end[2]*k)}</text>
+    <text x="${W-pr+6}" y="${yS(end[1])+4}" font-size="11" style="fill:var(--ink)">${usd(end[1])}</text>
+  `;
+
+  // 최근 24회 배당 테이블
+  const recent = [...e.dividends].reverse().slice(0, 24);
+  const fmtD = v => DIV_UNIT==='usd' ? usd(v,4) : won(v * fx * (DIV_UNIT==='krw_net'?net:1));
+  $('divTable').innerHTML = `<thead><tr><th>배당락일</th><th>1주당 배당금</th><th>내 보유(${SHARES[tk]||0}주) 기준</th></tr></thead><tbody>` +
+    recent.map(([d, v]) => `<tr><td>${d}</td><td>${fmtD(v)}</td><td><b>${fmtD(v * (SHARES[tk]||0))}</b></td></tr>`).join('') + `</tbody>`;
+}
+window.setDivUnit = u => { DIV_UNIT = u; renderDetail(CUR_TAB); };
+
+boot();
+</script>
+</body>
+</html>
