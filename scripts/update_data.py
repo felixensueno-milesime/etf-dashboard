@@ -13,23 +13,87 @@ ETFS = {
     "QQQ":  {"name": "Invesco QQQ Trust", "freq": 4, "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
 }
 
+SECTOR_KO = {
+    "technology": "정보기술", "financial_services": "금융", "healthcare": "헬스케어",
+    "consumer_defensive": "필수소비재", "consumer_cyclical": "임의소비재", "industrials": "산업재",
+    "energy": "에너지", "communication_services": "커뮤니케이션", "utilities": "유틸리티",
+    "basic_materials": "소재", "realestate": "부동산"
+}
+
 def get_fx():
     fx = yf.Ticker("USDKRW=X").history(period="5d")["Close"].dropna()
     return round(float(fx.iloc[-1]), 2) if len(fx) else 1400.0
 
-def fetch_etf(ticker, meta):
+def get_holdings(t):
+    top, sectors = [], []
+    try:
+        fd = t.funds_data
+        if fd is not None:
+            th = getattr(fd, "top_holdings", None)
+            if th is not None and not th.empty:
+                for sym, row in th.head(10).iterrows():
+                    w = float(row.get("Holding Percent", 0)) * 100
+                    top.append([str(sym), str(row.get("Name", sym)), round(w, 2)])
+            sw = getattr(fd, "sector_weightings", None)
+            if isinstance(sw, dict):
+                for k, v in sw.items():
+                    if v and float(v) > 0:
+                        sectors.append([SECTOR_KO.get(k, k), round(float(v) * 100, 2)])
+                sectors.sort(key=lambda x: x[1], reverse=True)
+    except Exception:
+        pass
+    return top, sectors
+
+def update_rebalance_log(rebal_list, top, today):
+    if not top:
+        return rebal_list
+    rebal_list = list(rebal_list or [])
+    if not rebal_list:
+        rebal_list.append({
+            "date": today,
+            "kind": "초기 기준 기록 (자동)",
+            "note": "자동 추적 시작일 기준 TOP 10",
+            "in": [],
+            "out": [],
+            "top": top
+        })
+        return rebal_list
+
+    last = rebal_list[-1]
+    if last.get("date") == today:
+        return rebal_list
+
+    prev_top = last.get("top", [])
+    prev_map = {x[0]: x[2] for x in prev_top}
+    cur_map = {x[0]: x[2] for x in top}
+
+    in_list = [f"{x[1]} ({x[0]})" for x in top if x[0] not in prev_map]
+    out_list = [f"{x[1]} ({x[0]})" for x in prev_top if x[0] not in cur_map]
+    max_diff = max([abs(cur_map[k] - prev_map[k]) for k in cur_map if k in prev_map], default=0.0)
+
+    # TOP 10 종목 교체가 있거나 비중이 0.5%p 이상 변했을 때만 자동 기록
+    if in_list or out_list or max_diff >= 0.5:
+        kind = "종목 변동 감지 (자동)" if (in_list or out_list) else "비중 변동 감지 (자동)"
+        rebal_list.append({
+            "date": today,
+            "kind": kind,
+            "note": f"직전 기록({last.get('date')}) 대비 자동 감지",
+            "in": in_list,
+            "out": out_list,
+            "top": top
+        })
+    return rebal_list
+
+def fetch_etf(ticker, meta, prev_history, today):
     t = yf.Ticker(ticker)
     hist = t.history(period="max", auto_adjust=False)
     if hist.empty:
         return None
     hist.index = hist.index.tz_localize(None)
 
-    # 최근 10년 일별 종가 & 수정주가(TR)
-    cutoff = hist.index.max() - pd.DateOffset(years=10)
-    sub = hist[hist.index >= cutoff][["Close", "Adj Close"]].dropna()
+    sub = hist[["Close", "Adj Close"]].dropna()
     prices = [[d.strftime("%Y-%m-%d"), round(float(r["Close"]), 2), round(float(r["Adj Close"]), 4)] for d, r in sub.iterrows()]
 
-    # 배당 이력 및 월별 평균 배당금(최근 1년 기준)
     divs_s = hist["Dividends"][hist["Dividends"] > 0]
     divs = [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in divs_s.items()]
 
@@ -39,12 +103,21 @@ def fetch_etf(ticker, meta):
     ttm = round(float(ttm_divs.sum()), 4)
     yld = round(ttm / last_price * 100, 2) if last_price else 0.0
 
-    # 1~12월 월별 예상 배당금 (최근 1년 실제 지급월 패턴 반영)
     monthly_est = [0.0] * 12
     for d, v in ttm_divs.items():
         monthly_est[d.month - 1] = round(monthly_est[d.month - 1] + float(v), 4)
 
-    # 국내상장 ETF 비교 데이터
+    top, sectors = get_holdings(t)
+    ym = today[:7]
+    hm = list(prev_history or [])
+    if top:
+        snap = {"month": ym, "asOf": today, "top": top, "sectors": sectors}
+        idx = next((i for i, x in enumerate(hm) if x.get("month") == ym), None)
+        if idx is not None:
+            hm[idx] = snap
+        else:
+            hm.append(snap)
+
     kr_data = None
     if meta["kr"]:
         kt = yf.Ticker(meta["kr"]["ticker"])
@@ -79,22 +152,46 @@ def fetch_etf(ticker, meta):
         "monthly_est": monthly_est,
         "prices": prices,
         "dividends": divs,
+        "holdings": {"asOf": today, "top": top, "sectors": sectors},
+        "holdings_monthly": hm,
         "kr": kr_data,
         "_adj": hist["Adj Close"].dropna(),
+        "_top": top,
     }
 
 def main():
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+
+    prev_data = {}
+    if os.path.exists("data/dashboard.json"):
+        try:
+            with open("data/dashboard.json", "r", encoding="utf-8") as f:
+                prev_data = json.load(f).get("etfs", {})
+        except Exception:
+            pass
+
+    rebal_data = {tk: [] for tk in ETFS.keys()}
+    if os.path.exists("data/rebalance.json"):
+        try:
+            with open("data/rebalance.json", "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    rebal_data.update(loaded)
+        except Exception:
+            pass
+
     fx = get_fx()
-    out_etfs = {}
-    adj_map = {}
+    out_etfs, adj_map = {}, {}
 
     for tk, meta in ETFS.items():
-        res = fetch_etf(tk, meta)
+        prev_hm = prev_data.get(tk, {}).get("holdings_monthly", [])
+        res = fetch_etf(tk, meta, prev_hm, today)
         if res:
             adj_map[tk] = res.pop("_adj")
+            top = res.pop("_top")
+            rebal_data[tk] = update_rebalance_log(rebal_data.get(tk, []), top, today)
             out_etfs[tk] = res
 
-    # 5종 공통 거래일 기준 TR 비교 테이블 생성
     df_tr = pd.DataFrame(adj_map).dropna()
     tr_rows = [[d.strftime("%Y-%m-%d")] + [round(float(r[tk]), 4) for tk in ETFS.keys()] for d, r in df_tr.iterrows()]
 
@@ -114,7 +211,9 @@ def main():
     os.makedirs("data", exist_ok=True)
     with open("data/dashboard.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print("Updated data/dashboard.json successfully.")
+    with open("data/rebalance.json", "w", encoding="utf-8") as f:
+        json.dump(rebal_data, f, ensure_ascii=False, indent=2)
+    print("Updated data/dashboard.json and data/rebalance.json successfully.")
 
 if __name__ == "__main__":
     main()
