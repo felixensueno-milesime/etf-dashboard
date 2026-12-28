@@ -16,7 +16,7 @@ ETFS = {
     "SPYI": {"name": "NEOS S&P 500 High Income", "freq": 12, "kr": None},
     "SPYM": {"name": "SPDR Portfolio S&P 500 (구 SPLG)", "freq": 4, "kr": {"ticker": "360750.KS", "name": "TIGER 미국S&P500", "fee": 0.0068}},
     "DIVO": {"name": "Amplify CWP Enhanced Dividend", "freq": 12, "kr": {"ticker": "441640.KS", "name": "KODEX 미국배당커버드콜액티브", "fee": 0.39}},
-    "QQQ":  {"name": "Invesco QQQ Trust", "freq": 4, "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
+    "QQQM": {"name": "Invesco NASDAQ 100 ETF", "freq": 4, "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
 }
 
 SECTOR_KO = {
@@ -93,8 +93,8 @@ def fetch_official_spym():
                 return items
     return []
 
-def fetch_official_qqq():
-    url = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
+def fetch_official_qqqm():
+    url = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46138G649/holdings/fund?idType=cusip&productType=ETF"
     invesco_headers = {
         **HEADERS,
         "Accept": "application/json, text/plain, */*",
@@ -140,8 +140,8 @@ def fetch_official_holdings(ticker):
             return fetch_official_schd(), "Schwab 공식 홈페이지"
         if ticker == "SPYM":
             return fetch_official_spym(), "State Street 공식 홈페이지"
-        if ticker == "QQQ":
-            return fetch_official_qqq(), "Invesco 공식 API"
+        if ticker == "QQQM":
+            return fetch_official_qqqm(), "Invesco 공식 API"
         if ticker == "DIVO":
             return fetch_csv_from_page("https://amplifyetfs.com/divo-holdings/"), "Amplify 공식 홈페이지"
         if ticker == "SPYI":
