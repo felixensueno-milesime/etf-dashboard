@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title> ETF 배당 대시보드 · SCHD·SPYI·SPYM·DIVO·QQQM</title>
+<title>내 ETF 배당 대시보드 · 은우 & 버금</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -11,20 +11,40 @@
   --up:#D9383A; --up-soft:#FEE2E2; --down:#2563EB; --down-soft:#DBEAFE; --accent:#A8661B; --accent-soft:#F6E9D7;
   --bar:#C98A3A; --bar-partial:#E7C79E; --est:#F3E3CB; --est-line:#A8661B; --avg:#2F5D8A; --other:#CBD3D8;
   --p1:#A8661B; --p2:#C98A3A; --p3:#E0B36A; --p4:#2F5D8A; --p5:#4F7FAF; --p6:#86A9CC; --p7:#17784A; --p8:#4E9E72; --p9:#8CC3A2; --p10:#7A5C8E;
-  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444;
+  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444; --c-SPY:#0891B2;
+  --u-eunwoo:#2563EB; --u-beokeum:#DB2777; --u-both:#0F766E;
   --f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0F172A; --surface:#1E293B; --ink:#F1F5F9; --muted:#94A3B8; --line:#334155; --soft:#0F172A;
   --up:#F87171; --up-soft:#451A1A; --down:#60A5FA; --down-soft:#172554; --accent:#E3A55A; --accent-soft:#3A2C1B;
   --bar:#D79A4E; --bar-partial:#6B5132; --est:#3A2E20; --est-line:#E3A55A; --avg:#8DB4DE; --other:#475569;
+  --c-SPY:#22D3EE;
+  --u-eunwoo:#3B82F6; --u-beokeum:#EC4899; --u-both:#14B8A6;
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:26px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .stamp{font-size:12px;color:var(--muted);text-align:right}
+
+/* 은우 · 버금 · 부부 합산 프로필 전환기 */
+.pseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface);gap:3px}
+.pseg button{font:inherit;font-size:13px;font-weight:700;padding:5px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.pseg button:hover{color:var(--ink)}
+.pseg button.active[data-p="eunwoo"]{background:var(--u-eunwoo);color:#fff}
+.pseg button.active[data-p="beokeum"]{background:var(--u-beokeum);color:#fff}
+.pseg button.active[data-p="both"]{background:var(--u-both);color:#fff}
+.pbadge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:1px}
+.pbadge.eunwoo{background:var(--u-eunwoo)}
+.pbadge.beokeum{background:var(--u-beokeum)}
+.pbadge.both{background:var(--u-both)}
+.sync-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.sync-btn:hover{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:100}
+
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer}
 .tabs button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -38,6 +58,7 @@ h3{margin:0 0 10px;font-size:14.5px;display:flex;justify-content:space-between;a
 .card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .card label{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .card input{width:100%;font:inherit;font-size:16px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right}
+.card input[readonly]{background:var(--soft);color:var(--muted);cursor:default}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
 .kpi .t{font-size:12px;color:var(--muted)} .kpi .v{font-size:24px;font-weight:700;margin-top:4px} .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
@@ -121,8 +142,11 @@ tr.partial td{background:var(--soft)}
 <div class="wrap">
   <header>
     <div>
-      <h1>내 ETF 배당 대시보드</h1>
-      <span class="cap">SCHD · SPYI · SPYM · DIVO · QQQM 통합 관리</span>
+      <div class="title-row">
+        <h1>내 ETF 배당 대시보드</h1>
+        <div class="pseg" id="profileSeg" role="group" aria-label="프로필 전환"></div>
+      </div>
+      <span class="cap" id="subCap">SCHD · SPYI · SPYM · DIVO · QQQM 통합 관리</span>
     </div>
     <div class="stamp" id="stamp">불러오는 중...</div>
   </header>
@@ -130,11 +154,111 @@ tr.partial td{background:var(--soft)}
   <nav class="tabs" id="tabs"></nav>
   <main id="app" style="display:flex;flex-direction:column;gap:24px"></main>
 </div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
 let DATA, REBAL = {}, CUR_TAB = 'ALL', TR_YRS = 0, ANN_UNIT = 'usd', Q_UNIT = 'usd';
-const SHARES_KEY = 'my_etf_shares_v1';
-let SHARES = JSON.parse(localStorage.getItem(SHARES_KEY) || '{"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQM":10}');
+
+// ---- 은우 · 버금 · 부부 합산 프로필별 종목 & 저장소 ----
+const PROFILES_KEY = 'my_etf_profiles_v2';
+const ACTIVE_PROF_KEY = 'my_etf_active_profile_v1';
+const OLD_SHARES_KEY = 'my_etf_shares_v1';
+const PROFILE_META = {
+  eunwoo:  { label: '은우',     tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM'] },
+  beokeum: { label: '버금',     tickers: ['SPY','SCHD','SPYI'] },
+  both:    { label: '부부 합산', tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM','SPY'] }
+};
+
+function loadProfiles(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(PROFILES_KEY));
+    if(saved && saved.eunwoo && saved.beokeum){
+      if(saved.beokeum.SPY == null) saved.beokeum.SPY = 0;
+      return saved;
+    }
+  }catch(e){}
+  let prev = {"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQM":10};
+  try{
+    const old = JSON.parse(localStorage.getItem(OLD_SHARES_KEY));
+    if(old && typeof old === 'object') prev = old;
+  }catch(e){}
+  const init = { eunwoo: prev, beokeum: {"SPY":0,"SCHD":0,"SPYI":0} };
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(init));
+  return init;
+}
+
+let PROFILES = loadProfiles();
+let CUR_PROFILE = localStorage.getItem(ACTIVE_PROF_KEY) || 'eunwoo';
+if(!PROFILE_META[CUR_PROFILE]) CUR_PROFILE = 'eunwoo';
+
+const activeTickers = () => {
+  const list = PROFILE_META[CUR_PROFILE].tickers;
+  return DATA && DATA.etfs ? list.filter(t => DATA.etfs[t]) : list;
+};
+const getOwnShares = (prof, tk) => PROFILE_META[prof].tickers.includes(tk)
+  ? (Number((PROFILES[prof] || {})[tk]) || 0) : 0;
+const getShares = tk => CUR_PROFILE === 'both'
+  ? getOwnShares('eunwoo', tk) + getOwnShares('beokeum', tk)
+  : getOwnShares(CUR_PROFILE, tk);
+const profLabel = () => PROFILE_META[CUR_PROFILE].label;
+
+// URL-safe Base64 (카톡 공유 시 기호 깨짐 방지)
+const encSync = obj => btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const decSync = s => {
+  let b = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(b.length % 4) b += '=';
+  return JSON.parse(atob(b));
+};
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+}
+
+function applySyncFromUrl(){
+  const sp = new URLSearchParams(location.search).get('sync');
+  if(!sp) return false;
+  try{
+    const obj = decSync(sp);
+    if(obj && obj.eunwoo && obj.beokeum){
+      if(obj.beokeum.SPY == null) obj.beokeum.SPY = 0;
+      PROFILES = obj;
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
+      history.replaceState(null, '', location.pathname);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+window.copySyncLink = () => {
+  const url = `${location.origin}${location.pathname}?sync=${encSync(PROFILES)}`;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url)
+      .then(() => showToast('은우·버금 보유수량 공유 링크를 복사했습니다'))
+      .catch(() => prompt('아래 링크를 복사해 상대방에게 보내세요:', url));
+  } else {
+    prompt('아래 링크를 복사해 상대방에게 보내세요:', url);
+  }
+};
+
+function renderProfileSeg(){
+  $('profileSeg').innerHTML = ['eunwoo','beokeum','both'].map(k =>
+    `<button data-p="${k}" class="${CUR_PROFILE===k?'active':''}" onclick="setProfile('${k}')">${PROFILE_META[k].label}</button>`
+  ).join('');
+}
+window.setProfile = p => {
+  if(!PROFILE_META[p]) return;
+  CUR_PROFILE = p;
+  localStorage.setItem(ACTIVE_PROF_KEY, p);
+  if(CUR_TAB !== 'ALL' && !activeTickers().includes(CUR_TAB)) CUR_TAB = 'ALL';
+  renderProfileSeg();
+  renderTabs();
+  render();
+};
 
 const $ = id => document.getElementById(id);
 const usd = (v, d=2) => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -144,6 +268,11 @@ const pct = (v, d=1) => (v>0?'+':v<0?'−':'') + Math.abs(v).toFixed(d) + '%';
 const fmtD = s => s ? (s.slice(0,4) + '.' + s.slice(5,7) + '.' + s.slice(8,10)) : '-';
 const col = tk => `var(--c-${tk})`;
 const cls = v => v > 0.005 ? 'up' : v < -0.005 ? 'down' : 'flat';
+
+// 원본 사이트와 동일한 분할 보정 함수 (amt / split)
+const splitFactor = (tk, ex) => ((DATA.splits && DATA.splits[tk]) || [])
+  .filter(s => ex < s.date)
+  .reduce((f, s) => f * s.ratio, 1);
 
 function hideTip(tipId, crossId){
   const t = $(tipId), c = $(crossId);
@@ -163,6 +292,8 @@ document.addEventListener('pointerdown', e => {
 });
 
 async function boot(){
+  const synced = applySyncFromUrl();
+  renderProfileSeg();
   try{
     const [r1, r2] = await Promise.all([
       fetch('data/dashboard.json', {cache:'no-cache'}),
@@ -174,13 +305,16 @@ async function boot(){
     $('stamp').innerHTML = `기준 환율 <b>${won(DATA.fx)}</b> / $1<br>갱신 <b>${DATA.updated}</b>`;
     renderTabs();
     render();
+    if(synced) showToast('공유받은 은우·버금 보유수량을 불러와 저장했습니다');
   }catch(e){
     $('app').innerHTML = `<div class="panel">데이터(<code>data/dashboard.json</code>)를 불러오지 못했습니다. GitHub Actions를 먼저 1회 실행해 주세요. (${e.message})</div>`;
   }
 }
 
 function renderTabs(){
-  const list = [['ALL','📊 통합 & 배당 시뮬레이터'], ...DATA.tickers.map(t => [t, t])];
+  const tks = activeTickers();
+  $('subCap').textContent = `${tks.join(' · ')} (${profLabel()})`;
+  const list = [['ALL','📊 통합 & 배당 시뮬레이터'], ...tks.map(t => [t, t])];
   $('tabs').innerHTML = list.map(([k, l]) =>
     `<button class="${CUR_TAB===k?'active':''}" onclick="setTab('${k}')">${l}</button>`
   ).join('');
@@ -192,12 +326,15 @@ function render(){ if(CUR_TAB === 'ALL') renderOverview(); else renderDetail(CUR
 // 1. 통합 대시보드
 // =========================================================================
 function renderOverview(){
-  const tks = DATA.tickers;
+  const tks = activeTickers(), isBoth = CUR_PROFILE === 'both';
   $('app').innerHTML = `
     <section class="sec">
       <div class="sec-head">
-        <h2>내 보유수량 & 월별 예상 배당금</h2>
-        <span class="cap">수량을 입력하면 자동 저장되며, 최근 1년 실제 배당월 패턴으로 계산합니다 (미국 세후 15% 차감)</span>
+        <h2><span class="pbadge ${CUR_PROFILE}">${profLabel()}</span>보유수량 & 월별 예상 배당금</h2>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <span class="cap">${isBoth ? '은우·버금 보유 종목(6종)을 모두 합산해 보여줍니다 (수정은 각자 탭에서)' : '수량을 입력하면 자동 저장됩니다 (미국 세후 15% 차감)'}</span>
+          <button type="button" class="sync-btn" onclick="copySyncLink()">🔗 수량 공유 링크 복사</button>
+        </div>
       </div>
       <div class="panel" style="display:flex;flex-direction:column;gap:16px">
         <div class="grid-5" id="shareInputs"></div>
@@ -209,7 +346,7 @@ function renderOverview(){
 
     <section class="sec">
       <div class="sec-head">
-        <h2>5종 배당 재투자(TR) 누적 수익률 비교</h2>
+        <h2>${tks.length}종 배당 재투자(TR) 누적 수익률 비교</h2>
         <div class="seg">
           <button class="${TR_YRS===1?'active':''}" onclick="setTrYrs(1)">1년</button>
           <button class="${TR_YRS===3?'active':''}" onclick="setTrYrs(3)">3년</button>
@@ -229,11 +366,18 @@ function renderOverview(){
   `;
 
   $('shareInputs').innerHTML = tks.map(t => {
-    const e = DATA.etfs[t];
+    const e = DATA.etfs[t], qty = getShares(t);
+    const inEw = PROFILE_META.eunwoo.tickers.includes(t);
+    const inBk = PROFILE_META.beokeum.tickers.includes(t);
+    const sub = isBoth
+      ? (inEw && inBk
+          ? `은우 ${getOwnShares('eunwoo', t)}주 · 버금 ${getOwnShares('beokeum', t)}주`
+          : inEw ? `은우 보유 (${getOwnShares('eunwoo', t)}주)` : `버금 보유 (${getOwnShares('beokeum', t)}주)`)
+      : `분배율 ${e.yield.toFixed(2)}% · ${e.freq===12?'월배당':'분기'}`;
     return `<div class="card">
       <label><span><i class="dot" style="background:${col(t)}"></i>${t}</span><span class="cap">${usd(e.price)}</span></label>
-      <input type="number" min="0" step="1" value="${SHARES[t]||0}" oninput="updateShare('${t}', this.value)">
-      <span class="cap">분배율 ${e.yield.toFixed(2)}% · ${e.freq===12?'월배당':'분기'}</span>
+      <input type="number" min="0" step="1" value="${qty}" ${isBoth ? 'readonly' : `oninput="updateShare('${t}', this.value)"`}>
+      <span class="cap">${sub}</span>
     </div>`;
   }).join('');
   calcPortfolio();
@@ -241,28 +385,43 @@ function renderOverview(){
 }
 
 window.updateShare = (tk, val) => {
-  SHARES[tk] = Math.max(0, Number(val) || 0);
-  localStorage.setItem(SHARES_KEY, JSON.stringify(SHARES));
+  if(CUR_PROFILE === 'both') return;
+  PROFILES[CUR_PROFILE][tk] = Math.max(0, Number(val) || 0);
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
   calcPortfolio();
 };
 
 function calcPortfolio(){
-  const fx = DATA.fx, net = 1 - DATA.withholding, tks = DATA.tickers;
+  const fx = DATA.fx, net = 1 - DATA.withholding, tks = activeTickers();
   let totalUsd = 0, annualGross = 0;
+  let ewAnnual = 0, bkAnnual = 0, ewUsd = 0, bkUsd = 0;
   const byMonth = Array.from({length:12}, () => ({}));
+
+  PROFILE_META.eunwoo.tickers.forEach(t => {
+    const e = DATA.etfs[t]; if(!e) return;
+    const eq = getOwnShares('eunwoo', t);
+    ewUsd += eq * e.price; ewAnnual += eq * e.ttm * fx * net;
+  });
+  PROFILE_META.beokeum.tickers.forEach(t => {
+    const e = DATA.etfs[t]; if(!e) return;
+    const bq = getOwnShares('beokeum', t);
+    bkUsd += bq * e.price; bkAnnual += bq * e.ttm * fx * net;
+  });
+
   tks.forEach(t => {
-    const qty = SHARES[t] || 0, e = DATA.etfs[t];
+    const qty = getShares(t), e = DATA.etfs[t];
     totalUsd += qty * e.price;
     annualGross += qty * e.ttm;
     e.monthly_est.forEach((mAmt, i) => { byMonth[i][t] = qty * mAmt * fx * net; });
   });
   const annualNetKrw = annualGross * fx * net;
   const portYld = totalUsd > 0 ? (annualGross / totalUsd * 100) : 0;
+  const isBoth = CUR_PROFILE === 'both';
 
   $('portKpis').innerHTML = `
-    <div class="kpi"><div class="t">총 평가금액</div><div class="v">${won(totalUsd * fx)}</div><div class="s">${usd(totalUsd)}</div></div>
-    <div class="kpi"><div class="t">연간 예상 배당금 (세후)</div><div class="v up">${won(annualNetKrw)}</div><div class="s">세전 ${usd(annualGross)} · 가중 분배율 ${portYld.toFixed(2)}%</div></div>
-    <div class="kpi"><div class="t">월평균 예상 배당금 (세후)</div><div class="v">${won(annualNetKrw / 12)}</div><div class="s">미국 배당소득세 15% 차감 기준</div></div>
+    <div class="kpi"><div class="t">${profLabel()} 총 평가금액</div><div class="v">${won(totalUsd * fx)}</div><div class="s">${isBoth ? `은우 ${won(ewUsd*fx)} · 버금 ${won(bkUsd*fx)}` : usd(totalUsd)}</div></div>
+    <div class="kpi"><div class="t">연간 예상 배당금 (세후)</div><div class="v up">${won(annualNetKrw)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual)} · 버금 ${won(bkAnnual)}` : `세전 ${usd(annualGross)} · 가중 분배율 ${portYld.toFixed(2)}%`}</div></div>
+    <div class="kpi"><div class="t">월평균 예상 배당금 (세후)</div><div class="v">${won(annualNetKrw / 12)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual/12)} · 버금 ${won(bkAnnual/12)}` : '미국 배당소득세 15% 차감 기준'}</div></div>
   `;
 
   const W = 960, H = 260, pl = 64, pr = 16, pt = 28, pb = 28;
@@ -293,8 +452,10 @@ function calcPortfolio(){
 window.setTrYrs = y => { TR_YRS = y; renderOverview(); };
 
 function drawTR(){
-  const rows = DATA.tr_compare.rows, tks = DATA.tickers;
-  if(!rows || rows.length < 2) return;
+  const rows = DATA.tr_compare.rows;
+  const tks = activeTickers().filter(tk => DATA.tickers.indexOf(tk) >= 0);
+  if(!rows || rows.length < 2 || !tks.length) return;
+  const colMap = tks.map(tk => DATA.tickers.indexOf(tk) + 1);
   const last = rows[rows.length-1];
   const getStart = yrs => {
     if(!yrs) return 0;
@@ -304,7 +465,7 @@ function drawTR(){
     return idx < 0 ? 0 : idx;
   };
   const sub = rows.slice(getStart(TR_YRS)), b = sub[0], end = sub[sub.length-1];
-  const valPct = (r, j) => (r[j+1] / b[j+1] - 1) * 100;
+  const valPct = (r, j) => (r[colMap[j]] / b[colMap[j]] - 1) * 100;
   const step = Math.max(1, Math.ceil(sub.length / 700));
   const pts = sub.filter((_,i) => i % step === 0 || i === sub.length - 1);
 
@@ -376,7 +537,7 @@ function drawTR(){
   const summ = yrs => {
     const i0 = getStart(yrs), a = rows[i0], yr = (new Date(last[0]) - new Date(a[0])) / (365.25 * 864e5);
     return { from: a[0], v: tks.map((_, j) => {
-      const c = last[j+1] / a[j+1] - 1;
+      const c = last[colMap[j]] / a[colMap[j]] - 1;
       return [c * 100, (yrs !== 1 && yr >= 1) ? (Math.pow(1 + c, 1 / yr) - 1) * 100 : null];
     })};
   };
@@ -444,12 +605,20 @@ function getNextRebalText(tk){
 }
 
 function renderDetail(tk){
-  const e = DATA.etfs[tk], fx = DATA.fx, net = 1 - DATA.withholding, qty = SHARES[tk] || 0;
-  const divs = e.dividends.map(([ex, amt, close]) => ({
-    ex, amt, close: close || e.price,
-    y: +ex.slice(0,4), m: +ex.slice(5,7), q: Math.ceil(+ex.slice(5,7)/3)
-  }));
+  const e = DATA.etfs[tk], fx = DATA.fx, net = 1 - DATA.withholding, qty = getShares(tk);
+
+  const divs = e.dividends.map(([ex, rawAmt, close, isRaw, pay]) => {
+    const split = isRaw === 1 ? splitFactor(tk, ex) : 1;
+    const amt = rawAmt / split;
+    return {
+      ex, rawAmt, split, isRaw: isRaw === 1, amt, pay: pay || '',
+      close: close || e.price,
+      y: +ex.slice(0,4), m: +ex.slice(5,7), q: Math.ceil(+ex.slice(5,7)/3)
+    };
+  });
   const L = divs[divs.length - 1];
+  const payDisp = L.pay || (() => { const d = new Date(L.ex); d.setDate(d.getDate() + 5); return d.toISOString().slice(0,10); })();
+  const payLbl = L.pay ? '지급일' : '지급일(추정)';
 
   const byYr = {};
   divs.forEach(r => { if(!byYr[r.y]) byYr[r.y] = {y:r.y, n:0, tot:0}; byYr[r.y].n++; byYr[r.y].tot += r.amt; });
@@ -548,7 +717,6 @@ function renderDetail(tk){
     </section>` : '';
 
   $('app').innerHTML = `
-    <!-- 복구된 최상단 4칸 KPI 카드 -->
     <div class="kpis">
       <div class="kpi"><div class="t">${e.name}</div><div class="v">${usd(e.price)}</div><div class="s">약 ${won(e.price*fx)}</div></div>
       <div class="kpi"><div class="t">1년 배당 (최근 12개월)</div><div class="v">${usd(e.ttm,4)}</div><div class="s">세후 약 ${won(e.ttm*fx*net)} / 주</div></div>
@@ -566,12 +734,12 @@ function renderDetail(tk){
         </div>` : ''}
         <dl class="kv">
           <div><dt>배당락일</dt><dd>${L.ex}</dd></div>
-          <div><dt>지급일(추정)</dt><dd>${(()=>{const d=new Date(L.ex);d.setDate(d.getDate()+5);return d.toISOString().slice(0,10);})()}</dd></div>
+          <div><dt>${payLbl}</dt><dd>${payDisp}</dd></div>
           <div><dt>배당락일 종가</dt><dd>${usd(L.close, 2)}</dd></div>
           <div><dt>1년 배당</dt><dd>${usd(e.ttm, 4)}</dd></div>
           <div><dt>12개월 분배율</dt><dd class="up">${e.yield.toFixed(2)}%</dd></div>
           <div><dt>적용 환율</dt><dd>${won1(fx)}</dd></div>
-          <div><dt>내 보유(${qty}주) 세후</dt><dd class="up">${won(L.amt * fx * net * qty)}</dd></div>
+          <div><dt>${profLabel()} 보유(${qty}주) 세후</dt><dd class="up">${won(L.amt * fx * net * qty)}</dd></div>
         </dl>
         <div class="offi">
           <p class="oh">공식 · 공시 수익률</p>
@@ -870,7 +1038,8 @@ function renderDetail(tk){
       if(idx < 0 || idx >= recentQ.length){ hideTip('qtip', null); return; }
       const r = recentQ[idx], tip = $('qtip');
       tip.hidden = false;
-      tip.innerHTML = `<b>${fmtD(r.ex)}</b><br>배당금 <b>${usd(r.amt, 2)}</b> <span class="cap">(${usd(r.amt, 4)})</span>`;
+      const rawInfo = (r.isRaw && r.split > 1) ? `<br><span class="cap">공식 원배당 ${usd(r.rawAmt, 4)} ÷ ${r.split}</span>` : '';
+      tip.innerHTML = `<b>${fmtD(r.ex)}</b><br>배당금 <b>${usd(r.amt, 2)}</b> <span class="cap">(${usd(r.amt, 4)})</span>${rawInfo}`;
       placeTip(svg, tip, (pl + cw*(idx + 0.5)) / W);
     };
     svg.onpointermove = svg.onpointerdown = showQTip;
@@ -905,7 +1074,7 @@ function renderDetail(tk){
     const mult = Q_UNIT === 'usd' ? 1 : fx * net;
     const fmtQ = v => Q_UNIT === 'usd' ? usd(v, 4) : won1(v);
     const cols = e.freq === 12 ? Array.from({length:12}, (_,i)=>[i+1, (i+1)+'월']) : [[1,'Q1'],[2,'Q2'],[3,'Q3'],[4,'Q4']];
-    let h = `<thead><tr><th>연도</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>연간</th><th>내 보유(${qty}주)</th></tr></thead><tbody>`;
+    let h = `<thead><tr><th>연도</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>연간</th><th>${profLabel()}(${qty}주)</th></tr></thead><tbody>`;
     [...A].reverse().forEach(a => {
       h += `<tr class="${a.n < e.freq ? 'partial' : ''}"><td><b>${a.y}</b></td>`;
       cols.forEach(([idx]) => {
@@ -919,7 +1088,10 @@ function renderDetail(tk){
         const prevRs = divs.filter(r => r.y === a.y - 1 && (e.freq===12 ? r.m : r.q) === idx);
         const pSum = prevRs.reduce((s,r)=>s+r.amt, 0) * mult;
         const d = pSum > 0 ? (sum / pSum - 1) * 100 : null;
-        h += `<td>${fmtQ(sum)}${d!=null?`<span class="d ${cls(d)}">${pct(d,1)}</span>`:''}</td>`;
+        const tdTitle = rs.some(r => r.isRaw && r.split > 1)
+          ? ` title="공식 원배당 ${rs.map(r => usd(r.rawAmt,4) + (r.split>1?' ÷ '+r.split:'')).join(' + ')}"`
+          : '';
+        h += `<td${tdTitle}>${fmtQ(sum)}${d!=null?`<span class="d ${cls(d)}">${pct(d,1)}</span>`:''}</td>`;
       });
       const yTot = a.tot * mult;
       h += `<td><b>${fmtQ(yTot)}</b>${a.g!=null?`<span class="d ${cls(a.g)}">${pct(a.g,2)}</span>`:(a.n<e.freq?`<span class="d flat">${a.n}회 누적</span>`:'')}</td>`;
@@ -968,7 +1140,6 @@ function renderDetail(tk){
       const list = type === 'R' ? rbList : hmList;
       const rec = list[idx];
       const curYr = +(rec.date || rec.month).slice(0, 4);
-      // 직전 분기가 아니라 '직전 연도(curYr - 1)'의 기록을 찾아 비교
       const prev = [...list].reverse().find(x => +(x.date || x.month).slice(0, 4) === curYr - 1) || null;
 
       const top = rec.top || [], topSum = top.reduce((a,b)=>a+b[2], 0), other = Math.max(0, 100 - topSum);
