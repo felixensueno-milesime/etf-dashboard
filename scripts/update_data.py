@@ -11,9 +11,13 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# 주식분할 이력 (정확한 원배당 분할 보정용)
-SPLITS = {
-    "SCHD": [{"date": "2024-10-11", "ratio": 3}],
+# Yahoo Finance의 3:1 주식분할 반올림 오차 보정 (Schwab 공식 원배당 ÷ 3 정확값)
+DIV_EXACT_FIX = {
+    "SCHD": {
+        "2024-03-20": round(0.6110 / 3, 6),  # $0.203667
+        "2024-06-26": round(0.8241 / 3, 6),  # $0.274700
+        "2024-09-25": round(0.7545 / 3, 6),  # $0.251500
+    }
 }
 
 ETFS = {
@@ -74,47 +78,6 @@ def _parse_holdings_df(df):
         items = [[s, n, round(w * 100, 2), sec] for s, n, w, sec in items]
     items.sort(key=lambda x: x[2], reverse=True)
     return items
-
-# ---- 나스닥 공식 배당 API (소수점 오차 없는 정밀 배당 수집) ----
-def fetch_nasdaq_dividends(ticker, close_map):
-    try:
-        url = f"https://api.nasdaq.com/api/quote/{ticker}/dividends?assetclass=etf"
-        h = {**HEADERS, "Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}
-        r = requests.get(url, headers=h, timeout=15)
-        r.raise_for_status()
-        rows = (((r.json() or {}).get("data") or {}).get("dividends") or {}).get("rows") or []
-        if not rows:
-            return None
-        splits = SPLITS.get(ticker, [])
-        out = []
-        for x in rows:
-            ex_raw = x.get("exOrEffDate")
-            amt_raw = str(x.get("amount", "")).replace("$", "").replace(",", "").strip()
-            if not ex_raw or ex_raw == "N/A" or not amt_raw:
-                continue
-            dt = datetime.strptime(ex_raw, "%m/%d/%Y").strftime("%Y-%m-%d")
-            amt = float(amt_raw)
-            if amt <= 0:
-                continue
-            # 분할 이전 원배당을 정확히 분할 비율로 나눔
-            for sp in splits:
-                if dt < sp["date"]:
-                    amt = amt / sp["ratio"]
-            out.append([dt, round(amt, 6), close_map.get(dt)])
-        out.sort(key=lambda z: z[0])
-        # 동일 배당락일 중복 합산
-        merged = {}
-        for dt, amt, cl in out:
-            if dt in merged:
-                merged[dt][1] = round(merged[dt][1] + amt, 6)
-            else:
-                merged[dt] = [dt, amt, cl]
-        res = list(merged.values())
-        print(f"[{ticker}] Dividends source: Nasdaq 공식 API ({len(res)} rows)")
-        return res
-    except Exception as ex:
-        print(f"[WARN] Nasdaq dividends failed for {ticker}: {ex}")
-        return None
 
 # ---- 5개 운용사 공식 홈페이지 전체 종목 수집기 ----
 def fetch_official_schd():
@@ -297,11 +260,20 @@ def fetch_etf(ticker, meta, prev_history, today):
     prices = [[d.strftime("%Y-%m-%d"), round(float(r["Close"]), 2), round(float(r["Adj Close"]), 4)] for d, r in sub.iterrows()]
     close_map = {r[0]: r[1] for r in prices}
 
-    # 1순위: Nasdaq 공식 배당 API, 2순위: Yahoo Finance
-    divs = fetch_nasdaq_dividends(ticker, close_map)
-    if not divs:
-        divs_s = hist["Dividends"][hist["Dividends"] > 0]
-        divs = [[d.strftime("%Y-%m-%d"), round(float(v), 6), close_map.get(d.strftime("%Y-%m-%d"))] for d, v in divs_s.items()]
+    # 배당 수집 + 주식분할 반올림 오차 정확 보정
+    divs_s = hist["Dividends"][hist["Dividends"] > 0]
+    fixes = DIV_EXACT_FIX.get(ticker, {})
+    divs = []
+    for d, v in divs_s.items():
+        ds = d.strftime("%Y-%m-%d")
+        amt = fixes.get(ds, round(float(v), 6))
+        divs.append([ds, amt, close_map.get(ds)])
+
+    if ticker == "SCHD":
+        y24 = sum(r[1] for r in divs if r[0].startswith("2024-"))
+        y25 = sum(r[1] for r in divs if r[0].startswith("2025-"))
+        if y24 > 0 and y25 > 0:
+            print(f"[SCHD VERIFY] 2024={y24:.4f}, 2025={y25:.4f}, YoY={(y25/y24-1)*100:.2f}%")
 
     last_price = round(float(hist["Close"].dropna().iloc[-1]), 2)
     one_yr_ago = (hist.index.max() - pd.DateOffset(days=366)).strftime("%Y-%m-%d")
