@@ -243,6 +243,67 @@
       ]
     }
   ],
+  "QQQM": [
+    {
+      "date": "2026-12-28",
+      "kind": "초기 기준 기록 (Yahoo Finance (백업))",
+      "note": "자동 추적 시작 · 출처: Yahoo Finance (백업)",
+      "in": [],
+      "out": [],
+      "top": [
+        [
+          "AAPL",
+          "Apple Inc",
+          8.81
+        ],
+        [
+          "NVDA",
+          "NVIDIA Corp",
+          6.27
+        ],
+        [
+          "MSFT",
+          "Microsoft Corp",
+          6.17
+        ],
+        [
+          "AMZN",
+          "Amazon.com Inc",
+          4.76
+        ],
+        [
+          "TSLA",
+          "Tesla Inc",
+          3.7
+        ],
+        [
+          "MU",
+          "Micron Technology Inc",
+          3.67
+        ],
+        [
+          "AMD",
+          "Advanced Micro Devices Inc",
+          3.29
+        ],
+        [
+          "META",
+          "Meta Platforms Inc Class A",
+          3.21
+        ],
+        [
+          "WMT",
+          "Walmart Inc",
+          2.98
+        ],
+        [
+          "GOOGL",
+          "Alphabet Inc Class A",
+          2.95
+        ]
+      ]
+    }
+  ],
   "QQQ": [
     {
       "date": "2026-12-28",
