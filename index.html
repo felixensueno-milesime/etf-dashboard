@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내 ETF 배당 대시보드 · SCHD·SPYI·SPYM·DIVO·QQQ</title>
+<title>내 ETF 배당 대시보드 · SCHD·SPYI·SPYM·DIVO·QQQM</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -11,7 +11,7 @@
   --up:#D9383A; --up-soft:#FEE2E2; --down:#2563EB; --down-soft:#DBEAFE; --accent:#A8661B;
   --bar:#C98A3A; --est:#F3E3CB; --est-line:#A8661B; --avg:#2F5D8A; --other:#CBD3D8;
   --p1:#A8661B; --p2:#C98A3A; --p3:#E0B36A; --p4:#2F5D8A; --p5:#4F7FAF; --p6:#86A9CC; --p7:#17784A; --p8:#4E9E72; --p9:#8CC3A2; --p10:#7A5C8E;
-  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQ:#EF4444;
+  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444;
   --f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
@@ -87,7 +87,7 @@ svg text{font-family:var(--f);fill:var(--muted)}
   <header>
     <div>
       <h1>내 ETF 배당 대시보드</h1>
-      <span class="cap">SCHD · SPYI · SPYM · DIVO · QQQ 통합 관리</span>
+      <span class="cap">SCHD · SPYI · SPYM · DIVO · QQQM 통합 관리</span>
     </div>
     <div class="stamp" id="stamp">불러오는 중...</div>
   </header>
@@ -99,7 +99,7 @@ svg text{font-family:var(--f);fill:var(--muted)}
 <script>
 let DATA, REBAL = {}, CUR_TAB = 'ALL', TR_YRS = 0, DIV_UNIT = 'krw_net';
 const SHARES_KEY = 'my_etf_shares_v1';
-let SHARES = JSON.parse(localStorage.getItem(SHARES_KEY) || '{"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQ":10}');
+let SHARES = JSON.parse(localStorage.getItem(SHARES_KEY) || '{"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQM":10}');
 
 const $ = id => document.getElementById(id);
 const usd = (v, d=2) => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -450,7 +450,7 @@ function renderDetail(tk){
   const hasHold = e.holdings && e.holdings.top && e.holdings.top.length > 0;
   const holdHtml = hasHold ? `
     <section class="sec">
-      <div class="sec-head"><h2>구성종목 TOP 10 & 섹터 비중</h2><span class="cap">${e.holdings.asOf} 기준 · Yahoo Finance</span></div>
+      <div class="sec-head"><h2>구성종목 TOP 10 & 섹터 비중</h2><span class="cap">${e.holdings.asOf} 기준 · ${e.holdings.source || 'Yahoo Finance'}</span></div>
       <div class="hold">
         <div class="hcol">
           <div class="panel donut-wrap"><svg id="donutSvg" viewBox="0 0 280 280"></svg></div>
@@ -463,7 +463,6 @@ function renderDetail(tk){
       </div>
     </section>` : '';
 
-  // 리밸런싱 공식 기록(rebalance.json) + 월별 자동 기록(Yahoo) 통합
   const rbList = REBAL[tk] || [];
   const hmList = e.holdings_monthly || [];
   const hasHistory = rbList.length > 0 || hmList.length > 0;
@@ -471,14 +470,14 @@ function renderDetail(tk){
     <section class="sec">
       <div class="sec-head">
         <h2>리밸런싱 · 월별 비중 기록</h2>
-        <span class="cap">공식 기록(data/rebalance.json) ${rbList.length}건 · 자동 누적 ${hmList.length}개월</span>
+        <span class="cap">변동 자동 감지 ${rbList.length}건 · 월별 누적 ${hmList.length}개월</span>
       </div>
       <div class="panel">
         <div class="prow">
           <label for="hmSel">기록 선택</label>
           <select id="hmSel">
-            ${rbList.length ? `<optgroup label="📌 공식 리밸런싱 기록 (직접 입력)">${[...rbList].reverse().map((x,i) => `<option value="R:${rbList.length-1-i}">${x.date} · ${x.kind}</option>`).join('')}</optgroup>` : ''}
-            ${hmList.length ? `<optgroup label="🤖 월별 자동 기록 (Yahoo)">${[...hmList].reverse().map((x,i) => `<option value="M:${hmList.length-1-i}">${x.month} (${x.asOf} 기준)</option>`).join('')}</optgroup>` : ''}
+            ${rbList.length ? `<optgroup label="📌 변동 감지 기록 (자동)">${[...rbList].reverse().map((x,i) => `<option value="R:${rbList.length-1-i}">${x.date} · ${x.kind}</option>`).join('')}</optgroup>` : ''}
+            ${hmList.length ? `<optgroup label="📅 월별 스냅샷">${[...hmList].reverse().map((x,i) => `<option value="M:${hmList.length-1-i}">${x.month} (${x.asOf} 기준)</option>`).join('')}</optgroup>` : ''}
           </select>
           <span class="cap" id="hmNote"></span>
         </div>
@@ -758,7 +757,7 @@ function renderDetail(tk){
       `<tr style="color:var(--muted)"><td>–</td><td><i class="dot" style="background:var(--other)"></i>기타 종목 및 현금</td><td>${other.toFixed(2)}%</td></tr></tbody>`;
   }
 
-  // ---- 6) 리밸런싱 공식 기록 + 월별 자동 기록 렌더링
+  // ---- 6) 리밸런싱 자동 기록 + 월별 기록 렌더링
   if(hasHistory){
     const drawHm = val => {
       const [type, idxStr] = val.split(':'), idx = +idxStr;
@@ -767,7 +766,7 @@ function renderDetail(tk){
       else { rec = hmList[idx]; prev = idx > 0 ? hmList[idx-1] : null; }
 
       const prevMap = prev ? Object.fromEntries(prev.top.map(x => [x[0], x[2]])) : null;
-      $('hmNote').textContent = rec.note || (type === 'M' ? `${rec.asOf} Yahoo 자동 기록` : '');
+      $('hmNote').textContent = rec.note || (type === 'M' ? `${rec.asOf} 자동 기록` : '');
 
       $('hmTable').innerHTML = `<thead><tr><th>순위</th><th>종목</th><th>비중 ${prev ? '(직전 대비)' : ''}</th></tr></thead><tbody>` +
         rec.top.map(([sym, nm, w], i) => {
