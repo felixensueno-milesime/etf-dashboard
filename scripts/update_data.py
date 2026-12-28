@@ -1,5 +1,5 @@
 import io, json, os, re
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
 import requests
 import pandas as pd
 import yfinance as yf
@@ -12,18 +12,23 @@ HEADERS = {
 }
 
 ETFS = {
-    "SCHD": {"name": "Schwab U.S. Dividend Equity", "freq": 4, "kr": {"ticker": "458730.KS", "name": "TIGER 미국배당다우존스", "fee": 0.01}},
-    "SPYI": {"name": "NEOS S&P 500 High Income", "freq": 12, "kr": None},
-    "SPYM": {"name": "SPDR Portfolio S&P 500 (구 SPLG)", "freq": 4, "kr": {"ticker": "360750.KS", "name": "TIGER 미국S&P500", "fee": 0.0068}},
-    "DIVO": {"name": "Amplify CWP Enhanced Dividend", "freq": 12, "kr": {"ticker": "441640.KS", "name": "KODEX 미국배당커버드콜액티브", "fee": 0.39}},
-    "QQQM": {"name": "Invesco NASDAQ 100 ETF", "freq": 4, "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
+    "SCHD": {"name": "Schwab U.S. Dividend Equity", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (다음 월요일 적용)", "kr": {"ticker": "458730.KS", "name": "TIGER 미국배당다우존스", "fee": 0.01}},
+    "SPYI": {"name": "NEOS S&P 500 High Income", "freq": 12, "rebal": "S&P 500 구성 및 월간 콜옵션 롤오버 (액티브 운용)", "kr": None},
+    "SPYM": {"name": "SPDR Portfolio S&P 500 (구 SPLG)", "freq": 4, "rebal": "매년 3·6·9·12월 셋째 금요일 장 마감 후 (S&P 500 정기 리밸런싱)", "kr": {"ticker": "360750.KS", "name": "TIGER 미국S&P500", "fee": 0.0068}},
+    "DIVO": {"name": "Amplify CWP Enhanced Dividend", "freq": 12, "rebal": "배당성장 20~30종목 선별 및 전술적 커버드콜 (액티브 운용)", "kr": {"ticker": "441640.KS", "name": "KODEX 미국배당커버드콜액티브", "fee": 0.39}},
+    "QQQM": {"name": "Invesco NASDAQ 100 ETF", "freq": 4, "rebal": "매년 12월 정기 종목 교체 및 3·6·9·12월 분기 비중 재조정", "kr": {"ticker": "133690.KS", "name": "TIGER 미국나스닥100", "fee": 0.0068}},
 }
 
 SECTOR_KO = {
-    "technology": "정보기술", "financial_services": "금융", "healthcare": "헬스케어",
-    "consumer_defensive": "필수소비재", "consumer_cyclical": "임의소비재", "industrials": "산업재",
-    "energy": "에너지", "communication_services": "커뮤니케이션", "utilities": "유틸리티",
-    "basic_materials": "소재", "realestate": "부동산"
+    "technology": "정보기술", "information technology": "정보기술",
+    "financial_services": "금융", "financials": "금융",
+    "healthcare": "헬스케어", "health care": "헬스케어",
+    "consumer_defensive": "필수소비재", "consumer staples": "필수소비재",
+    "consumer_cyclical": "임의소비재", "consumer discretionary": "임의소비재",
+    "industrials": "산업재", "energy": "에너지",
+    "communication_services": "커뮤니케이션", "communication services": "커뮤니케이션",
+    "utilities": "유틸리티", "basic_materials": "소재", "materials": "소재",
+    "realestate": "부동산", "real estate": "부동산"
 }
 
 def _clean_weight(val):
@@ -33,11 +38,18 @@ def _clean_weight(val):
     except Exception:
         return 0.0
 
+def _map_sector(s):
+    if not s or str(s).lower() in ("nan", "none", "-", ""):
+        return ""
+    k = str(s).strip().lower()
+    return SECTOR_KO.get(k, str(s).strip())
+
 def _parse_holdings_df(df):
     cols = {str(c).strip().lower(): c for c in df.columns}
     sym_col = next((v for k, v in cols.items() if any(x in k for x in ["ticker", "symbol", "stockticker"])), None)
     name_col = next((v for k, v in cols.items() if any(x in k for x in ["name", "security", "description", "holding"])), None)
     wt_col = next((v for k, v in cols.items() if any(x in k for x in ["weight", "% of", "percent", "net assets"])), None)
+    sec_col = next((v for k, v in cols.items() if "sector" in k), None)
     if not sym_col or not wt_col:
         return []
     items = []
@@ -51,13 +63,14 @@ def _parse_holdings_df(df):
         nm = str(row.get(name_col, sym)).strip() if name_col else sym
         if not nm or nm.lower() == "nan":
             nm = sym
-        items.append([sym, nm, w])
+        sec = _map_sector(row.get(sec_col, "")) if sec_col else ""
+        items.append([sym, nm, w, sec])
     if items and sum(x[2] for x in items[:10]) <= 1.5:
-        items = [[s, n, round(w * 100, 2)] for s, n, w in items]
+        items = [[s, n, round(w * 100, 2), sec] for s, n, w, sec in items]
     items.sort(key=lambda x: x[2], reverse=True)
-    return items[:10]
+    return items
 
-# ---- 5개 운용사 공식 홈페이지 수집기 ----
+# ---- 5개 운용사 공식 홈페이지 전체 종목 수집기 ----
 def fetch_official_schd():
     r = requests.get("https://www.schwabassetmanagement.com/allholdings/SCHD", headers=HEADERS, timeout=20)
     r.raise_for_status()
@@ -70,15 +83,14 @@ def fetch_official_schd():
             sym = next((x for x in tds if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", x)), None)
             if sym and wt > 0:
                 nm = next((x for x in tds if x != sym and "%" not in x and len(x) > 3 and not re.fullmatch(r"[\d,.$BMK]+", x)), sym)
-                items.append([sym, nm, wt])
+                items.append([sym, nm, wt, ""])
     if not items:
-        dfs = pd.read_html(io.StringIO(r.text))
-        for df in dfs:
+        for df in pd.read_html(io.StringIO(r.text)):
             items = _parse_holdings_df(df)
             if items:
                 break
     items.sort(key=lambda x: x[2], reverse=True)
-    return items[:10]
+    return items
 
 def fetch_official_spym():
     for tk in ("spym", "splg"):
@@ -110,10 +122,11 @@ def fetch_official_qqqm():
         sym = str(x.get("ticker") or x.get("holdingTicker") or "").strip()
         nm = str(x.get("holdingName") or x.get("name") or sym).strip()
         w = _clean_weight(x.get("percentageOfTotalNetAssets") or x.get("weight") or 0)
+        sec = _map_sector(x.get("sector") or "")
         if sym and w > 0:
-            items.append([sym, nm, w])
+            items.append([sym, nm, w, sec])
     items.sort(key=lambda x: x[2], reverse=True)
-    return items[:10]
+    return items
 
 def fetch_csv_from_page(page_url, keyword=""):
     r = requests.get(page_url, headers=HEADERS, timeout=20)
@@ -155,41 +168,46 @@ def get_fx():
     return round(float(fx.iloc[-1]), 2) if len(fx) else 1400.0
 
 def get_holdings(ticker, t):
-    top, source = fetch_official_holdings(ticker)
+    items, source = fetch_official_holdings(ticker)
     sectors = []
+    sec_counts = {}
+    for x in items:
+        if len(x) >= 4 and x[3]:
+            sec_counts[x[3]] = sec_counts.get(x[3], 0) + 1
     try:
         fd = t.funds_data
         if fd is not None:
-            if not top:
+            if not items:
                 th = getattr(fd, "top_holdings", None)
                 if th is not None and not th.empty:
-                    for sym, row in th.head(10).iterrows():
+                    for sym, row in th.iterrows():
                         w = float(row.get("Holding Percent", 0)) * 100
-                        top.append([str(sym), str(row.get("Name", sym)), round(w, 2)])
+                        items.append([str(sym), str(row.get("Name", sym)), round(w, 2), ""])
                     source = "Yahoo Finance (백업)"
             sw = getattr(fd, "sector_weightings", None)
             if isinstance(sw, dict):
                 for k, v in sw.items():
                     if v and float(v) > 0:
-                        sectors.append([SECTOR_KO.get(k, k), round(float(v) * 100, 2)])
+                        sk = SECTOR_KO.get(k, k)
+                        sectors.append([sk, round(float(v) * 100, 2), sec_counts.get(sk, 0)])
                 sectors.sort(key=lambda x: x[1], reverse=True)
     except Exception:
         pass
-    print(f"[{ticker}] Holdings source: {source} ({len(top)} items)")
-    return top, sectors, (source or "Yahoo Finance")
+    print(f"[{ticker}] Holdings source: {source} ({len(items)} items)")
+    return items, sectors, (source or "Yahoo Finance")
 
-def update_rebalance_log(rebal_list, top, today, source):
-    if not top:
+def update_rebalance_log(rebal_list, items, sectors, today, source):
+    if not items:
         return rebal_list
+    top = items[:10]
     rebal_list = list(rebal_list or [])
     if not rebal_list:
         rebal_list.append({
             "date": today,
             "kind": f"초기 기준 기록 ({source})",
             "note": f"자동 추적 시작 · 출처: {source}",
-            "in": [],
-            "out": [],
-            "top": top
+            "in": [], "out": [], "sec_in": [], "sec_out": [],
+            "top": top, "sectors": sectors
         })
         return rebal_list
 
@@ -205,17 +223,34 @@ def update_rebalance_log(rebal_list, top, today, source):
     out_list = [f"{x[1]} ({x[0]})" for x in prev_top if x[0] not in cur_map]
     max_diff = max([abs(cur_map[k] - prev_map[k]) for k in cur_map if k in prev_map], default=0.0)
 
-    if in_list or out_list or max_diff >= 0.5:
+    prev_secs = {x[0] for x in last.get("sectors", [])}
+    cur_secs = {x[0] for x in sectors}
+    sec_in = sorted(list(cur_secs - prev_secs)) if prev_secs else []
+    sec_out = sorted(list(prev_secs - cur_secs)) if prev_secs else []
+
+    if in_list or out_list or max_diff >= 0.5 or sec_in or sec_out:
         kind = "종목 변동 감지" if (in_list or out_list) else "비중 변동 감지"
         rebal_list.append({
             "date": today,
             "kind": f"{kind} ({source})",
             "note": f"직전 기록({last.get('date')}) 대비 자동 감지 · 출처: {source}",
-            "in": in_list,
-            "out": out_list,
-            "top": top
+            "in": in_list, "out": out_list, "sec_in": sec_in, "sec_out": sec_out,
+            "top": top, "sectors": sectors
         })
     return rebal_list
+
+def estimate_next_div(last_ex_str, freq):
+    try:
+        dt = datetime.strptime(last_ex_str, "%Y-%m-%d").date()
+        add_m = 1 if freq == 12 else 3
+        y = dt.year + (dt.month - 1 + add_m) // 12
+        m = (dt.month - 1 + add_m) % 12 + 1
+        d = min(dt.day, 28)
+        ex = date(y, m, d)
+        pay = ex + timedelta(days=5)
+        return {"ex": ex.strftime("%Y-%m-%d"), "pay": pay.strftime("%Y-%m-%d"), "q": f"{y}년 {(m-1)//3+1}분기" if freq == 4 else f"{y}년 {m}월"}
+    except Exception:
+        return None
 
 def fetch_etf(ticker, meta, prev_history, today):
     t = yf.Ticker(ticker)
@@ -226,9 +261,10 @@ def fetch_etf(ticker, meta, prev_history, today):
 
     sub = hist[["Close", "Adj Close"]].dropna()
     prices = [[d.strftime("%Y-%m-%d"), round(float(r["Close"]), 2), round(float(r["Adj Close"]), 4)] for d, r in sub.iterrows()]
+    close_map = {r[0]: r[1] for r in prices}
 
     divs_s = hist["Dividends"][hist["Dividends"] > 0]
-    divs = [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in divs_s.items()]
+    divs = [[d.strftime("%Y-%m-%d"), round(float(v), 4), close_map.get(d.strftime("%Y-%m-%d"))] for d, v in divs_s.items()]
 
     last_price = round(float(hist["Close"].dropna().iloc[-1]), 2)
     one_yr_ago = hist.index.max() - pd.DateOffset(days=366)
@@ -236,15 +272,25 @@ def fetch_etf(ticker, meta, prev_history, today):
     ttm = round(float(ttm_divs.sum()), 4)
     yld = round(ttm / last_price * 100, 2) if last_price else 0.0
 
+    # 공식/공시 수익률 정보
+    sec_yield = None
+    try:
+        info = t.info or {}
+        sy = info.get("yield") or info.get("trailingAnnualDividendYield")
+        if sy:
+            sec_yield = round(float(sy) * 100, 2)
+    except Exception:
+        pass
+
     monthly_est = [0.0] * 12
     for d, v in ttm_divs.items():
         monthly_est[d.month - 1] = round(monthly_est[d.month - 1] + float(v), 4)
 
-    top, sectors, source = get_holdings(ticker, t)
+    items, sectors, source = get_holdings(ticker, t)
     ym = today[:7]
     hm = list(prev_history or [])
-    if top:
-        snap = {"month": ym, "asOf": today, "source": source, "top": top, "sectors": sectors}
+    if items:
+        snap = {"month": ym, "asOf": today, "source": source, "top": items[:10], "sectors": sectors}
         idx = next((i for i, x in enumerate(hm) if x.get("month") == ym), None)
         if idx is not None:
             hm[idx] = snap
@@ -275,21 +321,27 @@ def fetch_etf(ticker, meta, prev_history, today):
                 "tr1y": k_tr1y,
             }
 
+    next_div = estimate_next_div(divs[-1][0], meta["freq"]) if divs else None
+
     return {
         "ticker": ticker,
         "name": meta["name"],
         "freq": meta["freq"],
+        "rebal_desc": meta["rebal"],
         "price": last_price,
         "ttm": ttm,
         "yield": yld,
+        "sec_yield": sec_yield,
+        "next_div": next_div,
         "monthly_est": monthly_est,
         "prices": prices,
         "dividends": divs,
-        "holdings": {"asOf": today, "source": source, "top": top, "sectors": sectors},
+        "holdings": {"asOf": today, "source": source, "items": items, "sectors": sectors},
         "holdings_monthly": hm,
         "kr": kr_data,
         "_adj": hist["Adj Close"].dropna(),
-        "_top": top,
+        "_items": items,
+        "_sectors": sectors,
         "_source": source,
     }
 
@@ -322,9 +374,10 @@ def main():
         res = fetch_etf(tk, meta, prev_hm, today)
         if res:
             adj_map[tk] = res.pop("_adj")
-            top = res.pop("_top")
+            items = res.pop("_items")
+            secs = res.pop("_sectors")
             src = res.pop("_source")
-            rebal_data[tk] = update_rebalance_log(rebal_data.get(tk, []), top, today, src)
+            rebal_data[tk] = update_rebalance_log(rebal_data.get(tk, []), items, secs, today, src)
             out_etfs[tk] = res
 
     df_tr = pd.DataFrame(adj_map).dropna()
