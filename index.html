@@ -7,22 +7,22 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
---bg:#F4F6F8; --surface:#FFFFFF; --ink:#15202B; --muted:#64748B; --line:#E2E8F0; --soft:#F1F5F9;
---up:#D9383A; --up-soft:#FEE2E2; --down:#2563EB; --down-soft:#DBEAFE; --accent:#A8661B; --accent-soft:#F6E9D7;
---bar:#C98A3A; --bar-partial:#E7C79E; --est:#F3E3CB; --est-line:#A8661B; --avg:#2F5D8A; --other:#CBD3D8;
---p1:#A8661B; --p2:#C98A3A; --p3:#E0B36A; --p4:#2F5D8A; --p5:#4F7FAF; --p6:#86A9CC; --p7:#17784A; --p8:#4E9E72; --p9:#8CC3A2; --p10:#7A5C8E;
---c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444; --c-SPY:#0891B2;
---u-eunwoo:#2563EB; --u-beokeum:#DB2777; --u-both:#0F766E;
---ok:#15803D; --ok-soft:#DCFCE7;
---f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#15202B; --muted:#64748B; --line:#E2E8F0; --soft:#F1F5F9;
+  --up:#D9383A; --up-soft:#FEE2E2; --down:#2563EB; --down-soft:#DBEAFE; --accent:#A8661B; --accent-soft:#F6E9D7;
+  --bar:#C98A3A; --bar-partial:#E7C79E; --est:#F3E3CB; --est-line:#A8661B; --avg:#2F5D8A; --other:#CBD3D8;
+  --p1:#A8661B; --p2:#C98A3A; --p3:#E0B36A; --p4:#2F5D8A; --p5:#4F7FAF; --p6:#86A9CC; --p7:#17784A; --p8:#4E9E72; --p9:#8CC3A2; --p10:#7A5C8E;
+  --c-SCHD:#E69F00; --c-SPYI:#8B5CF6; --c-SPYM:#2563EB; --c-DIVO:#10B981; --c-QQQM:#EF4444; --c-SPY:#0891B2;
+  --u-eunwoo:#2563EB; --u-beokeum:#DB2777; --u-both:#0F766E;
+  --ok:#15803D; --ok-soft:#DCFCE7;
+  --f:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
---bg:#0F172A; --surface:#1E293B; --ink:#F1F5F9; --muted:#94A3B8; --line:#334155; --soft:#0F172A;
---up:#F87171; --up-soft:#451A1A; --down:#60A5FA; --down-soft:#172554; --accent:#E3A55A; --accent-soft:#3A2C1B;
---bar:#D79A4E; --bar-partial:#6B5132; --est:#3A2E20; --est-line:#E3A55A; --avg:#8DB4DE; --other:#475569;
---c-SPY:#22D3EE;
---u-eunwoo:#3B82F6; --u-beokeum:#EC4899; --u-both:#14B8A6;
---ok:#4ADE80; --ok-soft:#14532D;
+  --bg:#0F172A; --surface:#1E293B; --ink:#F1F5F9; --muted:#94A3B8; --line:#334155; --soft:#0F172A;
+  --up:#F87171; --up-soft:#451A1A; --down:#60A5FA; --down-soft:#172554; --accent:#E3A55A; --accent-soft:#3A2C1B;
+  --bar:#D79A4E; --bar-partial:#6B5132; --est:#3A2E20; --est-line:#E3A55A; --avg:#8DB4DE; --other:#475569;
+  --c-SPY:#22D3EE;
+  --u-eunwoo:#3B82F6; --u-beokeum:#EC4899; --u-both:#14B8A6;
+  --ok:#4ADE80; --ok-soft:#14532D;
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all}
@@ -33,7 +33,6 @@ h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .stamp{font-size:12px;color:var(--muted);text-align:right}
 
 /* 은우 · 버금 · 부부 합산 프로필 전환기 & 동기화 바 */
-/* 은우 · 버금 · 부부 합산 프로필 전환기 & 자동 동기화 표시 */
 .pseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface);gap:3px}
 .pseg button{font:inherit;font-size:13px;font-weight:700;padding:5px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
 .pseg button:hover{color:var(--ink)}
@@ -51,8 +50,6 @@ h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .sync-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 .sync-btn:hover{border-color:var(--ink)}
 .sync-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.sync-btn{font:inherit;font-size:12px;font-weight:600;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer}
-.sync-btn:hover{border-color:var(--ink);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:100}
 
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -150,27 +147,25 @@ tr.partial td{background:var(--soft)}
 </head>
 <body>
 <div class="wrap">
-<header>
-<div>
-<div class="title-row">
-<h1>내 ETF 배당 대시보드</h1>
-<div class="pseg" id="profileSeg" role="group" aria-label="프로필 전환"></div>
-</div>
-<span class="cap" id="subCap">SCHD · SPYI · SPYM · DIVO · QQQM 통합 관리</span>
-</div>
-<div class="stamp" id="stamp">불러오는 중...</div>
-</header>
+  <header>
+    <div>
+      <div class="title-row">
+        <h1>내 ETF 배당 대시보드</h1>
+        <div class="pseg" id="profileSeg" role="group" aria-label="프로필 전환"></div>
+      </div>
+      <span class="cap" id="subCap">SCHD · SPYI · SPYM · DIVO · QQQM 통합 관리</span>
+    </div>
+    <div class="stamp" id="stamp">불러오는 중...</div>
+  </header>
 
-<nav class="tabs" id="tabs"></nav>
-<main id="app" style="display:flex;flex-direction:column;gap:24px"></main>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="app" style="display:flex;flex-direction:column;gap:24px"></main>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 // ★ 1단계에서 복사한 구글 Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요 ★
 const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwBG69twlWeeMKqo28kvvvrjLasZMk9rEes_Z0o5VpSNJFukybPm-VGc6ph_JRdPfTiEA/exec';
-// ★ 앞서 배포한 구글 Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요 ★
-const SYNC_URL = '여기에_구글_웹앱_URL_붙여넣기';
 
 let DATA, REBAL = {}, CUR_TAB = 'ALL', TR_YRS = 0, ANN_UNIT = 'usd', Q_UNIT = 'usd';
 
@@ -181,28 +176,27 @@ const OLD_SHARES_KEY = 'my_etf_shares_v1';
 const SYNC_PIN_KEY = 'my_etf_sync_pin_v1';
 
 const PROFILE_META = {
-eunwoo:  { label: '은우',     tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM'] },
-beokeum: { label: '버금',     tickers: ['SPY','SCHD','SPYI'] },
-both:    { label: '부부 합산', tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM','SPY'] }
+  eunwoo:  { label: '은우',     tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM'] },
+  beokeum: { label: '버금',     tickers: ['SPY','SCHD','SPYI'] },
+  both:    { label: '부부 합산', tickers: ['SCHD','SPYI','SPYM','DIVO','QQQM','SPY'] }
 };
 
 function loadProfiles(){
-try{
-const saved = JSON.parse(localStorage.getItem(PROFILES_KEY));
-if(saved && saved.eunwoo && saved.beokeum){
-if(saved.beokeum.SPY == null) saved.beokeum.SPY = 0;
-return saved;
-}
-}catch(e){}
+  try{
+    const saved = JSON.parse(localStorage.getItem(PROFILES_KEY));
+    if(saved && saved.eunwoo && saved.beokeum){
+      if(saved.beokeum.SPY == null) saved.beokeum.SPY = 0;
+      return saved;
+    }
+  }catch(e){}
   let prev = {"SCHD":100,"SPYI":50,"SPYM":50,"DIVO":50,"QQQM":10};
-  let prev = {"SCHD":0,"SPYI":0,"SPYM":0,"DIVO":0,"QQQM":0};
-try{
-const old = JSON.parse(localStorage.getItem(OLD_SHARES_KEY));
-if(old && typeof old === 'object') prev = old;
-}catch(e){}
-const init = { eunwoo: prev, beokeum: {"SPY":0,"SCHD":0,"SPYI":0} };
-localStorage.setItem(PROFILES_KEY, JSON.stringify(init));
-return init;
+  try{
+    const old = JSON.parse(localStorage.getItem(OLD_SHARES_KEY));
+    if(old && typeof old === 'object') prev = old;
+  }catch(e){}
+  const init = { eunwoo: prev, beokeum: {"SPY":0,"SCHD":0,"SPYI":0} };
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(init));
+  return init;
 }
 
 let PROFILES = loadProfiles();
@@ -212,152 +206,93 @@ if(!PROFILE_META[CUR_PROFILE]) CUR_PROFILE = 'eunwoo';
 // ---- 구글 시트 실시간 동기화 상태 ----
 let SYNC_STATE = { cls: '', text: '☁️ 연결 준비 중', needPin: false, saving: false, lastPull: 0 };
 let _saveTimer = null;
-// ---- 구글 시트 완전 자동 동기화 엔진 (저장 버튼 불필요) ----
-let SYNC_STATE = { cls: '', text: '☁️ 동기화 확인 중...', action: null, saving: false, lastPull: 0 };
-const DIRTY_PROFS = new Set();
-let _saveTimer = null, _reflush = false;
 
 const isSyncReady = () => SYNC_URL && SYNC_URL.startsWith('https://script.google.com/');
 const getPin = () => localStorage.getItem(SYNC_PIN_KEY) || '';
 
 function setSyncUI(clsName, text, needPin=false){
-function setSyncUI(clsName, text, action=null){
-SYNC_STATE.cls = clsName;
-SYNC_STATE.text = text;
+  SYNC_STATE.cls = clsName;
+  SYNC_STATE.text = text;
   SYNC_STATE.needPin = needPin;
-  SYNC_STATE.action = action;
-const el = document.getElementById('syncPill');
-if(el){
-el.className = 'sync-pill ' + clsName;
-el.textContent = text;
+  const el = document.getElementById('syncPill');
+  if(el){
+    el.className = 'sync-pill ' + clsName;
+    el.textContent = text;
     el.onclick = needPin ? () => askPin(true) : null;
-    el.onclick = action;
-}
+  }
 }
 
 function showToast(msg){
-const el = document.getElementById('toast');
-el.textContent = msg;
-el.hidden = false;
-clearTimeout(window._toastTimer);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
-  window._toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
 window.askPin = async (andPull=true) => {
-window.askPin = async (after='pull') => {
-const input = prompt('구글 시트 동기화 비밀번호(PIN)를 입력하세요 (기기당 1회만 입력):', getPin());
-if(input === null) return false;
-localStorage.setItem(SYNC_PIN_KEY, input.trim());
+  const input = prompt('구글 시트 동기화 비밀번호(PIN)를 입력하세요 (기기당 1회만 입력):', getPin());
+  if(input === null) return false;
+  localStorage.setItem(SYNC_PIN_KEY, input.trim());
   if(andPull) await pullFromSheet(true);
-  if(after === 'flush' && DIRTY_PROFS.size > 0) await flushDirty(false);
-  else await pullFromSheet(true);
-return true;
+  return true;
 };
 
 async function pullFromSheet(showNotice=false){
-if(!isSyncReady()){
+  if(!isSyncReady()){
     setSyncUI('', '⚙️ 시트 미연결 (브라우저 저장)');
-    setSyncUI('', '⚙️ 시트 미연결 (브라우저만 저장)');
-return;
-}
+    return;
+  }
   setSyncUI('', '🔄 시트 불러오는 중...');
-  setSyncUI('', '🔄 최신 수량 불러오는 중...');
-try{
-const url = `${SYNC_URL}?pin=${encodeURIComponent(getPin())}&t=${Date.now()}`;
-const res = await fetch(url, { cache: 'no-cache' });
-const json = await res.json();
-if(!json.ok){
-if(json.error === 'PIN_REQUIRED'){
+  try{
+    const url = `${SYNC_URL}?pin=${encodeURIComponent(getPin())}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-cache' });
+    const json = await res.json();
+    if(!json.ok){
+      if(json.error === 'PIN_REQUIRED'){
         setSyncUI('warn', '🔒 비밀번호 입력 필요 (클릭)', true);
         if(showNotice){
           const ok = await askPin(false);
           if(ok) return pullFromSheet(true);
         }
-        setSyncUI('warn', '🔒 비밀번호 입력 필요 (클릭)', () => askPin('pull'));
-        if(showNotice) await askPin('pull');
-return;
-}
+        return;
+      }
       throw new Error(json.error || '동기화 실패');
-      throw new Error(json.error || '불러오기 실패');
-}
-SYNC_STATE.lastPull = Date.now();
-if(json.empty){
+    }
+    SYNC_STATE.lastPull = Date.now();
+    if(json.empty){
       setSyncUI('warn', '☁️ 시트 비어있음 · 저장을 눌러주세요');
       if(showNotice) showToast('시트가 아직 비어 있습니다. [☁️ 저장]을 눌러 현재 수량을 올려주세요');
-      // 시트가 완전히 비어 있을 때만 안내 (숫자를 하나라도 수정하면 즉시 자동 저장됨)
-      setSyncUI('ok', '☁️ 자동 저장 준비됨');
-      if(showNotice) showToast('시트가 연결되었습니다. 수량을 입력하면 자동 저장됩니다');
-return;
-}
-if(json.profiles && json.profiles.eunwoo && json.profiles.beokeum){
+      return;
+    }
+    if(json.profiles && json.profiles.eunwoo && json.profiles.beokeum){
       PROFILES = json.profiles;
-      // 현재 이 기기에서 아직 전송 중인 프로필은 덮어쓰지 않음
-      ['eunwoo', 'beokeum'].forEach(p => {
-        if(!DIRTY_PROFS.has(p)) PROFILES[p] = json.profiles[p];
-      });
-localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
-const hhmm = (json.updated || '').slice(11, 16);
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
+      const hhmm = (json.updated || '').slice(11, 16);
       setSyncUI('ok', `☁️ 동기화됨${hhmm ? ' ('+hhmm+')' : ''}`);
-      setSyncUI('ok', `☁️ 자동 동기화됨${hhmm ? ' ('+hhmm+')' : ''}`);
-if(DATA) render();
+      if(DATA) render();
       if(showNotice) showToast('구글 시트에서 최신 수량을 불러왔습니다');
-      if(showNotice) showToast('최신 보유수량을 불러왔습니다');
-}
-}catch(err){
+    }
+  }catch(err){
     setSyncUI('warn', '⚠️ 시트 연결 오류');
     if(showNotice) showToast('시트 불러오기 실패: ' + err.message);
-    setSyncUI('warn', '⚠️ 동기화 오류 (클릭해 재시도)', () => pullFromSheet(true));
-    if(showNotice) showToast('불러오기 실패: ' + err.message);
-}
+  }
 }
 
 window.pushToSheet = async (profArg, showNotice=false) => {
   if(!isSyncReady()){
     if(showNotice) showToast('index.html에 구글 웹 앱 URL을 먼저 붙여넣어 주세요');
-function sendBeaconDirty(){
-  if(!isSyncReady() || DIRTY_PROFS.size === 0) return;
-  clearTimeout(_saveTimer);
-  _saveTimer = null;
-  const profs = [...DIRTY_PROFS];
-  DIRTY_PROFS.clear();
-  profs.forEach(p => {
-    const body = JSON.stringify({ profile: p, shares: PROFILES[p], pin: getPin() });
-    const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
-    if(!(navigator.sendBeacon && navigator.sendBeacon(SYNC_URL, blob))){
-      fetch(SYNC_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body,
-        keepalive: true
-      }).catch(() => {});
-    }
-  });
-}
-
-async function flushDirty(immediate=false){
-  if(!isSyncReady()) return;
-  clearTimeout(_saveTimer);
-  _saveTimer = null;
-  if(DIRTY_PROFS.size === 0) return;
-  if(SYNC_STATE.saving){
-    _reflush = true;
-return;
-}
+    return;
+  }
   const target = profArg || (CUR_PROFILE === 'both' ? 'all' : CUR_PROFILE);
   const payload = {
     profile: target,
     shares: target === 'all' ? PROFILES : PROFILES[target],
     pin: getPin()
   };
-
-  const profs = [...DIRTY_PROFS];
-  DIRTY_PROFS.clear();
-SYNC_STATE.saving = true;
+  SYNC_STATE.saving = true;
   setSyncUI('', '☁️ 시트에 저장 중...');
-  setSyncUI('', '☁️ 자동 저장 중...');
-
-try{
+  try{
     // text/plain 으로 보내야 Apps Script CORS 사전요청(OPTIONS) 없이 즉시 응답됨
     const res = await fetch(SYNC_URL, {
       method: 'POST',
@@ -371,108 +306,64 @@ try{
         const ok = await askPin(false);
         if(ok) return pushToSheet(target, showNotice);
         return;
-    let lastUpdated = '';
-    for(const p of profs){
-      const res = await fetch(SYNC_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ profile: p, shares: PROFILES[p], pin: getPin() }),
-        keepalive: true
-      });
-      const json = await res.json();
-      if(!json.ok){
-        if(json.error === 'PIN_REQUIRED'){
-          profs.forEach(x => DIRTY_PROFS.add(x));
-          setSyncUI('warn', '🔒 비밀번호 입력 후 자동 저장 (클릭)', () => askPin('flush'));
-          return;
-        }
-        throw new Error(json.error || '저장 실패');
-}
+      }
       throw new Error(json.error || '저장 실패');
     }
     if(json.profiles){
       // 상대방이 수정한 최신 수량도 함께 병합 반영
       PROFILES = json.profiles;
       localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
-      if(json.profiles){
-        // 상대방 프로필의 최신 수량도 함께 동기화
-        ['eunwoo', 'beokeum'].forEach(k => {
-          if(k !== p && !DIRTY_PROFS.has(k) && json.profiles[k]) PROFILES[k] = json.profiles[k];
-        });
-        localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
-      }
-      if(json.updated) lastUpdated = json.updated;
-}
-SYNC_STATE.lastPull = Date.now();
+    }
+    SYNC_STATE.lastPull = Date.now();
     const hhmm = (json.updated || '').slice(11, 16);
     setSyncUI('ok', `☁️ 저장 완료${hhmm ? ' ('+hhmm+')' : ''}`);
     if(showNotice) showToast('구글 시트에 저장했습니다 (모든 기기 즉시 반영)');
-    const hhmm = lastUpdated.slice(11, 16);
-    setSyncUI('ok', `☁️ 자동 저장됨${hhmm ? ' ('+hhmm+')' : ''}`);
-}catch(err){
+  }catch(err){
     setSyncUI('warn', '⚠️ 저장 실패 (재시도 클릭)');
     if(showNotice) showToast('시트 저장 실패: ' + err.message);
-    profs.forEach(x => DIRTY_PROFS.add(x));
-    setSyncUI('warn', '⚠️ 저장 실패 (클릭해 재시도)', () => flushDirty(true));
-}finally{
-SYNC_STATE.saving = false;
-    if(_reflush || DIRTY_PROFS.size > 0){
-      _reflush = false;
-      if(SYNC_STATE.cls !== 'warn') flushDirty(false);
-    }
-}
+  }finally{
+    SYNC_STATE.saving = false;
+  }
 };
-}
 
 function schedulePush(prof){
-function markDirty(prof){
-if(!isSyncReady()) return;
+  if(!isSyncReady()) return;
   setSyncUI('', '⏳ 변경됨 (자동 저장 대기...)');
-  DIRTY_PROFS.add(prof);
-  setSyncUI('', '⏳ 자동 저장 중...');
-clearTimeout(_saveTimer);
+  clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => pushToSheet(prof, false), 1000);
-  _saveTimer = setTimeout(() => flushDirty(false), 600);
 }
 
 // 다른 기기에서 수정 후 탭으로 돌아오면 자동으로 최신 수량 동기화
-// 페이지를 나가거나 폰에서 다른 앱으로 전환할 때 대기 중인 수량을 즉시 전송
-window.addEventListener('pagehide', sendBeaconDirty);
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && isSyncReady() && !SYNC_STATE.saving && !_saveTimer){
     if(Date.now() - SYNC_STATE.lastPull > 15000) pullFromSheet(false);
-  if(document.visibilityState === 'hidden'){
-    sendBeaconDirty();
-  } else if(document.visibilityState === 'visible' && isSyncReady() && !SYNC_STATE.saving && DIRTY_PROFS.size === 0){
-    if(Date.now() - SYNC_STATE.lastPull > 10000) pullFromSheet(false);
-}
+  }
 });
 
 const activeTickers = () => {
-const list = PROFILE_META[CUR_PROFILE].tickers;
-return DATA && DATA.etfs ? list.filter(t => DATA.etfs[t]) : list;
+  const list = PROFILE_META[CUR_PROFILE].tickers;
+  return DATA && DATA.etfs ? list.filter(t => DATA.etfs[t]) : list;
 };
 const getOwnShares = (prof, tk) => PROFILE_META[prof].tickers.includes(tk)
-? (Number((PROFILES[prof] || {})[tk]) || 0) : 0;
+  ? (Number((PROFILES[prof] || {})[tk]) || 0) : 0;
 const getShares = tk => CUR_PROFILE === 'both'
-? getOwnShares('eunwoo', tk) + getOwnShares('beokeum', tk)
-: getOwnShares(CUR_PROFILE, tk);
+  ? getOwnShares('eunwoo', tk) + getOwnShares('beokeum', tk)
+  : getOwnShares(CUR_PROFILE, tk);
 const profLabel = () => PROFILE_META[CUR_PROFILE].label;
 
 function renderProfileSeg(){
-$('profileSeg').innerHTML = ['eunwoo','beokeum','both'].map(k =>
-`<button data-p="${k}" class="${CUR_PROFILE===k?'active':''}" onclick="setProfile('${k}')">${PROFILE_META[k].label}</button>`
-).join('');
+  $('profileSeg').innerHTML = ['eunwoo','beokeum','both'].map(k =>
+    `<button data-p="${k}" class="${CUR_PROFILE===k?'active':''}" onclick="setProfile('${k}')">${PROFILE_META[k].label}</button>`
+  ).join('');
 }
 window.setProfile = p => {
-if(!PROFILE_META[p]) return;
-  if(DIRTY_PROFS.size > 0) flushDirty(true);
-CUR_PROFILE = p;
-localStorage.setItem(ACTIVE_PROF_KEY, p);
-if(CUR_TAB !== 'ALL' && !activeTickers().includes(CUR_TAB)) CUR_TAB = 'ALL';
-renderProfileSeg();
-renderTabs();
-render();
+  if(!PROFILE_META[p]) return;
+  CUR_PROFILE = p;
+  localStorage.setItem(ACTIVE_PROF_KEY, p);
+  if(CUR_TAB !== 'ALL' && !activeTickers().includes(CUR_TAB)) CUR_TAB = 'ALL';
+  renderProfileSeg();
+  renderTabs();
+  render();
 };
 
 const $ = id => document.getElementById(id);
@@ -485,52 +376,52 @@ const col = tk => `var(--c-${tk})`;
 const cls = v => v > 0.005 ? 'up' : v < -0.005 ? 'down' : 'flat';
 
 const splitFactor = (tk, ex) => ((DATA.splits && DATA.splits[tk]) || [])
-.filter(s => ex < s.date)
-.reduce((f, s) => f * s.ratio, 1);
+  .filter(s => ex < s.date)
+  .reduce((f, s) => f * s.ratio, 1);
 
 function hideTip(tipId, crossId){
-const t = $(tipId), c = $(crossId);
-if(t) t.hidden = true;
-if(c) c.setAttribute('visibility', 'hidden');
+  const t = $(tipId), c = $(crossId);
+  if(t) t.hidden = true;
+  if(c) c.setAttribute('visibility', 'hidden');
 }
 function placeTip(svg, tip, frac){
-const box = svg.parentElement, l = box.scrollLeft, r = l + box.clientWidth;
-const px = frac * (svg.clientWidth || svg.getBoundingClientRect().width), w = tip.offsetWidth;
-tip.style.left = Math.max(l, Math.min(px + 14 + w > r ? px - 14 - w : px + 14, r - w)) + 'px';
-tip.style.top = '10px';
+  const box = svg.parentElement, l = box.scrollLeft, r = l + box.clientWidth;
+  const px = frac * (svg.clientWidth || svg.getBoundingClientRect().width), w = tip.offsetWidth;
+  tip.style.left = Math.max(l, Math.min(px + 14 + w > r ? px - 14 - w : px + 14, r - w)) + 'px';
+  tip.style.top = '10px';
 }
 document.addEventListener('pointerdown', e => {
-if(!e.target.closest('#trChart')) hideTip('trtip', 'trcross');
-if(!e.target.closest('#pChart')) hideTip('ptip', 'pcross');
-if(!e.target.closest('#qChart')) hideTip('qtip', null);
+  if(!e.target.closest('#trChart')) hideTip('trtip', 'trcross');
+  if(!e.target.closest('#pChart')) hideTip('ptip', 'pcross');
+  if(!e.target.closest('#qChart')) hideTip('qtip', null);
 });
 
 async function boot(){
-renderProfileSeg();
-try{
-const [r1, r2] = await Promise.all([
-fetch('data/dashboard.json', {cache:'no-cache'}),
-fetch('data/rebalance.json', {cache:'no-cache'}).catch(() => null)
-]);
-if(!r1.ok) throw new Error(r1.status);
-DATA = await r1.json();
-if(r2 && r2.ok) REBAL = await r2.json();
-$('stamp').innerHTML = `기준 환율 <b>${won(DATA.fx)}</b> / $1<br>갱신 <b>${DATA.updated}</b>`;
-renderTabs();
-render();
-pullFromSheet(false);
-}catch(e){
-$('app').innerHTML = `<div class="panel">데이터(<code>data/dashboard.json</code>)를 불러오지 못했습니다. GitHub Actions를 먼저 1회 실행해 주세요. (${e.message})</div>`;
-}
+  renderProfileSeg();
+  try{
+    const [r1, r2] = await Promise.all([
+      fetch('data/dashboard.json', {cache:'no-cache'}),
+      fetch('data/rebalance.json', {cache:'no-cache'}).catch(() => null)
+    ]);
+    if(!r1.ok) throw new Error(r1.status);
+    DATA = await r1.json();
+    if(r2 && r2.ok) REBAL = await r2.json();
+    $('stamp').innerHTML = `기준 환율 <b>${won(DATA.fx)}</b> / $1<br>갱신 <b>${DATA.updated}</b>`;
+    renderTabs();
+    render();
+    pullFromSheet(false);
+  }catch(e){
+    $('app').innerHTML = `<div class="panel">데이터(<code>data/dashboard.json</code>)를 불러오지 못했습니다. GitHub Actions를 먼저 1회 실행해 주세요. (${e.message})</div>`;
+  }
 }
 
 function renderTabs(){
-const tks = activeTickers();
-$('subCap').textContent = `${tks.join(' · ')} (${profLabel()})`;
-const list = [['ALL','📊 통합 & 배당 시뮬레이터'], ...tks.map(t => [t, t])];
-$('tabs').innerHTML = list.map(([k, l]) =>
-`<button class="${CUR_TAB===k?'active':''}" onclick="setTab('${k}')">${l}</button>`
-).join('');
+  const tks = activeTickers();
+  $('subCap').textContent = `${tks.join(' · ')} (${profLabel()})`;
+  const list = [['ALL','📊 통합 & 배당 시뮬레이터'], ...tks.map(t => [t, t])];
+  $('tabs').innerHTML = list.map(([k, l]) =>
+    `<button class="${CUR_TAB===k?'active':''}" onclick="setTab('${k}')">${l}</button>`
+  ).join('');
 }
 window.setTab = k => { CUR_TAB = k; renderTabs(); render(); };
 function render(){ if(CUR_TAB === 'ALL') renderOverview(); else renderDetail(CUR_TAB); }
@@ -539,218 +430,211 @@ function render(){ if(CUR_TAB === 'ALL') renderOverview(); else renderDetail(CUR
 // 1. 통합 대시보드
 // =========================================================================
 function renderOverview(){
-const tks = activeTickers(), isBoth = CUR_PROFILE === 'both';
-$('app').innerHTML = `
-<section class="sec">
-<div class="sec-head">
-<h2><span class="pbadge ${CUR_PROFILE}">${profLabel()}</span>보유수량 & 월별 예상 배당금</h2>
-<div class="sync-bar">
-<span id="syncPill" class="sync-pill ${SYNC_STATE.cls}">${SYNC_STATE.text}</span>
+  const tks = activeTickers(), isBoth = CUR_PROFILE === 'both';
+  $('app').innerHTML = `
+    <section class="sec">
+      <div class="sec-head">
+        <h2><span class="pbadge ${CUR_PROFILE}">${profLabel()}</span>보유수량 & 월별 예상 배당금</h2>
+        <div class="sync-bar">
+          <span id="syncPill" class="sync-pill ${SYNC_STATE.cls}">${SYNC_STATE.text}</span>
           <button type="button" class="sync-btn" onclick="pullFromSheet(true)">🔄 불러오기</button>
           <button type="button" class="sync-btn primary" onclick="pushToSheet(null, true)">☁️ 저장</button>
-          <button type="button" class="sync-btn" onclick="pullFromSheet(true)">🔄 새로고침</button>
-</div>
-</div>
+        </div>
+      </div>
       <span class="cap">${isBoth ? '은우·버금 보유 종목(6종)을 모두 합산해 보여줍니다 · 수정은 각자 탭에서 입력하면 1초 뒤 자동 저장됩니다' : '수량을 바꾸면 1초 뒤 구글 시트에 자동 저장되어 모든 기기에 반영됩니다 (미국 세후 15% 차감)'}</span>
-      <span class="cap">${isBoth ? '은우·버금 보유 종목(6종)을 모두 합산해 보여줍니다 · 수정은 각자 탭에서 숫자만 입력하면 자동 저장됩니다' : '숫자만 입력하면 저장 버튼 없이 자동으로 모든 기기에 동기화됩니다 (미국 세후 15% 차감)'}</span>
-<div class="panel" style="display:flex;flex-direction:column;gap:16px">
-<div class="grid-5" id="shareInputs"></div>
-<div class="kpis" id="portKpis"></div>
-<div class="scroll"><svg id="monthChart" style="width:100%;min-width:600px"></svg></div>
-<div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i>${t}</span>`).join('')}</div>
-</div>
-</section>
+      <div class="panel" style="display:flex;flex-direction:column;gap:16px">
+        <div class="grid-5" id="shareInputs"></div>
+        <div class="kpis" id="portKpis"></div>
+        <div class="scroll"><svg id="monthChart" style="width:100%;min-width:600px"></svg></div>
+        <div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i>${t}</span>`).join('')}</div>
+      </div>
+    </section>
 
-<section class="sec">
-<div class="sec-head">
-<h2>${tks.length}종 배당 재투자(TR) 누적 수익률 비교</h2>
-<div class="seg">
-<button class="${TR_YRS===1?'active':''}" onclick="setTrYrs(1)">1년</button>
-<button class="${TR_YRS===3?'active':''}" onclick="setTrYrs(3)">3년</button>
-<button class="${TR_YRS===0?'active':''}" onclick="setTrYrs(0)">전체</button>
-</div>
-</div>
-<div class="panel">
-<div class="scroll" style="position:relative">
-<svg id="trChart" style="width:100%;min-width:600px"></svg>
-<div class="ptip" id="trtip" hidden></div>
-</div>
-<div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i><b>${t}</b> (${DATA.etfs[t].freq===12?'월배당':'분기'})</span>`).join('')}</div>
-<div class="scroll" style="margin-top:14px"><table id="trTable"></table></div>
-</div>
-<span class="cap" id="trCap"></span>
-</section>
-`;
+    <section class="sec">
+      <div class="sec-head">
+        <h2>${tks.length}종 배당 재투자(TR) 누적 수익률 비교</h2>
+        <div class="seg">
+          <button class="${TR_YRS===1?'active':''}" onclick="setTrYrs(1)">1년</button>
+          <button class="${TR_YRS===3?'active':''}" onclick="setTrYrs(3)">3년</button>
+          <button class="${TR_YRS===0?'active':''}" onclick="setTrYrs(0)">전체</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="scroll" style="position:relative">
+          <svg id="trChart" style="width:100%;min-width:600px"></svg>
+          <div class="ptip" id="trtip" hidden></div>
+        </div>
+        <div class="legend">${tks.map(t=>`<span><i class="dot" style="background:${col(t)}"></i><b>${t}</b> (${DATA.etfs[t].freq===12?'월배당':'분기'})</span>`).join('')}</div>
+        <div class="scroll" style="margin-top:14px"><table id="trTable"></table></div>
+      </div>
+      <span class="cap" id="trCap"></span>
+    </section>
+  `;
 
   if(SYNC_STATE.needPin){
-  if(SYNC_STATE.action){
-const pill = $('syncPill');
+    const pill = $('syncPill');
     if(pill) pill.onclick = () => askPin(true);
-    if(pill) pill.onclick = SYNC_STATE.action;
-}
+  }
 
-$('shareInputs').innerHTML = tks.map(t => {
-const e = DATA.etfs[t], qty = getShares(t);
-const inEw = PROFILE_META.eunwoo.tickers.includes(t);
-const inBk = PROFILE_META.beokeum.tickers.includes(t);
-const sub = isBoth
-? (inEw && inBk
-? `은우 ${getOwnShares('eunwoo', t)}주 · 버금 ${getOwnShares('beokeum', t)}주`
-: inEw ? `은우 보유 (${getOwnShares('eunwoo', t)}주)` : `버금 보유 (${getOwnShares('beokeum', t)}주)`)
-: `분배율 ${e.yield.toFixed(2)}% · ${e.freq===12?'월배당':'분기'}`;
-return `<div class="card">
-<label><span><i class="dot" style="background:${col(t)}"></i>${t}</span><span class="cap">${usd(e.price)}</span></label>
+  $('shareInputs').innerHTML = tks.map(t => {
+    const e = DATA.etfs[t], qty = getShares(t);
+    const inEw = PROFILE_META.eunwoo.tickers.includes(t);
+    const inBk = PROFILE_META.beokeum.tickers.includes(t);
+    const sub = isBoth
+      ? (inEw && inBk
+          ? `은우 ${getOwnShares('eunwoo', t)}주 · 버금 ${getOwnShares('beokeum', t)}주`
+          : inEw ? `은우 보유 (${getOwnShares('eunwoo', t)}주)` : `버금 보유 (${getOwnShares('beokeum', t)}주)`)
+      : `분배율 ${e.yield.toFixed(2)}% · ${e.freq===12?'월배당':'분기'}`;
+    return `<div class="card">
+      <label><span><i class="dot" style="background:${col(t)}"></i>${t}</span><span class="cap">${usd(e.price)}</span></label>
       <input type="number" min="0" step="1" value="${qty}" ${isBoth ? 'readonly' : `oninput="updateShare('${t}', this.value)"`}>
-      <input type="number" min="0" step="1" value="${qty}" ${isBoth ? 'readonly' : `oninput="updateShare('${t}', this.value)" onblur="flushDirty(true)" onchange="flushDirty(true)"`}>
-<span class="cap">${sub}</span>
-</div>`;
-}).join('');
-calcPortfolio();
-drawTR();
+      <span class="cap">${sub}</span>
+    </div>`;
+  }).join('');
+  calcPortfolio();
+  drawTR();
 }
 
 window.updateShare = (tk, val) => {
-if(CUR_PROFILE === 'both') return;
-PROFILES[CUR_PROFILE][tk] = Math.max(0, Number(val) || 0);
-localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
-calcPortfolio();
+  if(CUR_PROFILE === 'both') return;
+  PROFILES[CUR_PROFILE][tk] = Math.max(0, Number(val) || 0);
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES));
+  calcPortfolio();
   schedulePush(CUR_PROFILE);
-  markDirty(CUR_PROFILE);
 };
-window.flushDirty = flushDirty;
 
 function calcPortfolio(){
-const fx = DATA.fx, net = 1 - DATA.withholding, tks = activeTickers();
-let totalUsd = 0, annualGross = 0;
-let ewAnnual = 0, bkAnnual = 0, ewUsd = 0, bkUsd = 0;
-const byMonth = Array.from({length:12}, () => ({}));
+  const fx = DATA.fx, net = 1 - DATA.withholding, tks = activeTickers();
+  let totalUsd = 0, annualGross = 0;
+  let ewAnnual = 0, bkAnnual = 0, ewUsd = 0, bkUsd = 0;
+  const byMonth = Array.from({length:12}, () => ({}));
 
-PROFILE_META.eunwoo.tickers.forEach(t => {
-const e = DATA.etfs[t]; if(!e) return;
-const eq = getOwnShares('eunwoo', t);
-ewUsd += eq * e.price; ewAnnual += eq * e.ttm * fx * net;
-});
-PROFILE_META.beokeum.tickers.forEach(t => {
-const e = DATA.etfs[t]; if(!e) return;
-const bq = getOwnShares('beokeum', t);
-bkUsd += bq * e.price; bkAnnual += bq * e.ttm * fx * net;
-});
+  PROFILE_META.eunwoo.tickers.forEach(t => {
+    const e = DATA.etfs[t]; if(!e) return;
+    const eq = getOwnShares('eunwoo', t);
+    ewUsd += eq * e.price; ewAnnual += eq * e.ttm * fx * net;
+  });
+  PROFILE_META.beokeum.tickers.forEach(t => {
+    const e = DATA.etfs[t]; if(!e) return;
+    const bq = getOwnShares('beokeum', t);
+    bkUsd += bq * e.price; bkAnnual += bq * e.ttm * fx * net;
+  });
 
-tks.forEach(t => {
-const qty = getShares(t), e = DATA.etfs[t];
-totalUsd += qty * e.price;
-annualGross += qty * e.ttm;
-e.monthly_est.forEach((mAmt, i) => { byMonth[i][t] = qty * mAmt * fx * net; });
-});
-const annualNetKrw = annualGross * fx * net;
-const portYld = totalUsd > 0 ? (annualGross / totalUsd * 100) : 0;
-const isBoth = CUR_PROFILE === 'both';
+  tks.forEach(t => {
+    const qty = getShares(t), e = DATA.etfs[t];
+    totalUsd += qty * e.price;
+    annualGross += qty * e.ttm;
+    e.monthly_est.forEach((mAmt, i) => { byMonth[i][t] = qty * mAmt * fx * net; });
+  });
+  const annualNetKrw = annualGross * fx * net;
+  const portYld = totalUsd > 0 ? (annualGross / totalUsd * 100) : 0;
+  const isBoth = CUR_PROFILE === 'both';
 
-$('portKpis').innerHTML = `
-<div class="kpi"><div class="t">${profLabel()} 총 평가금액</div><div class="v">${won(totalUsd * fx)}</div><div class="s">${isBoth ? `은우 ${won(ewUsd*fx)} · 버금 ${won(bkUsd*fx)}` : usd(totalUsd)}</div></div>
-<div class="kpi"><div class="t">연간 예상 배당금 (세후)</div><div class="v up">${won(annualNetKrw)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual)} · 버금 ${won(bkAnnual)}` : `세전 ${usd(annualGross)} · 가중 분배율 ${portYld.toFixed(2)}%`}</div></div>
-<div class="kpi"><div class="t">월평균 예상 배당금 (세후)</div><div class="v">${won(annualNetKrw / 12)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual/12)} · 버금 ${won(bkAnnual/12)}` : '미국 배당소득세 15% 차감 기준'}</div></div>
-`;
+  $('portKpis').innerHTML = `
+    <div class="kpi"><div class="t">${profLabel()} 총 평가금액</div><div class="v">${won(totalUsd * fx)}</div><div class="s">${isBoth ? `은우 ${won(ewUsd*fx)} · 버금 ${won(bkUsd*fx)}` : usd(totalUsd)}</div></div>
+    <div class="kpi"><div class="t">연간 예상 배당금 (세후)</div><div class="v up">${won(annualNetKrw)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual)} · 버금 ${won(bkAnnual)}` : `세전 ${usd(annualGross)} · 가중 분배율 ${portYld.toFixed(2)}%`}</div></div>
+    <div class="kpi"><div class="t">월평균 예상 배당금 (세후)</div><div class="v">${won(annualNetKrw / 12)}</div><div class="s">${isBoth ? `은우 ${won(ewAnnual/12)} · 버금 ${won(bkAnnual/12)}` : '미국 배당소득세 15% 차감 기준'}</div></div>
+  `;
 
-const W = 960, H = 260, pl = 64, pr = 16, pt = 28, pb = 28;
-const totals = byMonth.map(m => Object.values(m).reduce((a,b)=>a+b, 0));
-const maxV = Math.max(...totals, 10000) * 1.15;
-const yS = v => pt + (H - pt - pb) * (1 - v / maxV);
-const cw = (W - pl - pr) / 12, bw = cw * 0.56;
-let s = '';
-for(let i=0; i<=4; i++){
-const v = maxV * i / 4, y = yS(v);
-s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
-}
-byMonth.forEach((m, i) => {
-const x = pl + cw * i + (cw - bw) / 2;
-let acc = 0;
-tks.forEach(t => {
-const v = m[t] || 0; if(v <= 0) return;
-const y1 = yS(acc), y2 = yS(acc + v);
-s += `<rect x="${x}" y="${y2}" width="${bw}" height="${y1-y2}" fill="${col(t)}"><title>${i+1}월 ${t}: ${won(v)}</title></rect>`;
-acc += v;
-});
-if(totals[i] > 0) s += `<text x="${x+bw/2}" y="${yS(totals[i])-6}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">${(totals[i]/10000).toFixed(1)}만</text>`;
-s += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12">${i+1}월</text>`;
-});
-const svg = $('monthChart'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const W = 960, H = 260, pl = 64, pr = 16, pt = 28, pb = 28;
+  const totals = byMonth.map(m => Object.values(m).reduce((a,b)=>a+b, 0));
+  const maxV = Math.max(...totals, 10000) * 1.15;
+  const yS = v => pt + (H - pt - pb) * (1 - v / maxV);
+  const cw = (W - pl - pr) / 12, bw = cw * 0.56;
+  let s = '';
+  for(let i=0; i<=4; i++){
+    const v = maxV * i / 4, y = yS(v);
+    s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
+  }
+  byMonth.forEach((m, i) => {
+    const x = pl + cw * i + (cw - bw) / 2;
+    let acc = 0;
+    tks.forEach(t => {
+      const v = m[t] || 0; if(v <= 0) return;
+      const y1 = yS(acc), y2 = yS(acc + v);
+      s += `<rect x="${x}" y="${y2}" width="${bw}" height="${y1-y2}" fill="${col(t)}"><title>${i+1}월 ${t}: ${won(v)}</title></rect>`;
+      acc += v;
+    });
+    if(totals[i] > 0) s += `<text x="${x+bw/2}" y="${yS(totals[i])-6}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">${(totals[i]/10000).toFixed(1)}만</text>`;
+    s += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12">${i+1}월</text>`;
+  });
+  const svg = $('monthChart'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 }
 
 window.setTrYrs = y => { TR_YRS = y; renderOverview(); };
 
 function drawTR(){
-const rows = DATA.tr_compare.rows;
-const tks = activeTickers().filter(tk => DATA.tickers.indexOf(tk) >= 0);
-if(!rows || rows.length < 2 || !tks.length) return;
-const colMap = tks.map(tk => DATA.tickers.indexOf(tk) + 1);
-const last = rows[rows.length-1];
-const getStart = yrs => {
-if(!yrs) return 0;
-const d = new Date(last[0]); d.setFullYear(d.getFullYear()-yrs);
-const f = d.toISOString().slice(0,10);
-const idx = rows.findIndex(r => r[0] >= f);
-return idx < 0 ? 0 : idx;
-};
-const sub = rows.slice(getStart(TR_YRS)), b = sub[0], end = sub[sub.length-1];
-const valPct = (r, j) => (r[colMap[j]] / b[colMap[j]] - 1) * 100;
-const step = Math.max(1, Math.ceil(sub.length / 700));
-const pts = sub.filter((_,i) => i % step === 0 || i === sub.length - 1);
+  const rows = DATA.tr_compare.rows;
+  const tks = activeTickers().filter(tk => DATA.tickers.indexOf(tk) >= 0);
+  if(!rows || rows.length < 2 || !tks.length) return;
+  const colMap = tks.map(tk => DATA.tickers.indexOf(tk) + 1);
+  const last = rows[rows.length-1];
+  const getStart = yrs => {
+    if(!yrs) return 0;
+    const d = new Date(last[0]); d.setFullYear(d.getFullYear()-yrs);
+    const f = d.toISOString().slice(0,10);
+    const idx = rows.findIndex(r => r[0] >= f);
+    return idx < 0 ? 0 : idx;
+  };
+  const sub = rows.slice(getStart(TR_YRS)), b = sub[0], end = sub[sub.length-1];
+  const valPct = (r, j) => (r[colMap[j]] / b[colMap[j]] - 1) * 100;
+  const step = Math.max(1, Math.ceil(sub.length / 700));
+  const pts = sub.filter((_,i) => i % step === 0 || i === sub.length - 1);
 
-const W = 1000, H = 340, pl = 56, pr = 112, pt = 18, pb = 32;
-const allVals = pts.flatMap(r => tks.map((_,j) => valPct(r, j)));
-let lo = Math.min(0, ...allVals), hi = Math.max(0, ...allVals);
-const stp = [5, 10, 20, 25, 50, 100].find(s => (hi - lo) / s <= 7) || 100;
-const g0 = Math.floor(lo / stp + 1e-9), g1 = Math.ceil(hi / stp - 1e-9);
-lo = g0 * stp; hi = g1 * stp;
+  const W = 1000, H = 340, pl = 56, pr = 112, pt = 18, pb = 32;
+  const allVals = pts.flatMap(r => tks.map((_,j) => valPct(r, j)));
+  let lo = Math.min(0, ...allVals), hi = Math.max(0, ...allVals);
+  const stp = [5, 10, 20, 25, 50, 100].find(s => (hi - lo) / s <= 7) || 100;
+  const g0 = Math.floor(lo / stp + 1e-9), g1 = Math.ceil(hi / stp - 1e-9);
+  lo = g0 * stp; hi = g1 * stp;
 
-const t0 = +new Date(pts[0][0]), t1 = +new Date(end[0]);
-const xS = d => pl + (W - pl - pr) * (+new Date(d) - t0) / (t1 - t0 || 1);
-const yS = v => pt + (H - pt - pb) * (hi - v) / (hi - lo || 1);
+  const t0 = +new Date(pts[0][0]), t1 = +new Date(end[0]);
+  const xS = d => pl + (W - pl - pr) * (+new Date(d) - t0) / (t1 - t0 || 1);
+  const yS = v => pt + (H - pt - pb) * (hi - v) / (hi - lo || 1);
 
-let s = '';
-for(let g = g0; g <= g1; g++){
-const v = g * stp, y = yS(v);
-s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${g===0?'var(--muted)':'var(--line)'}" ${g===0?'stroke-width="1.2"':''}/>`;
-s += `<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${pct(v, 0)}</text>`;
-}
-const days = (t1 - t0) / 864e5;
-if(days <= 500){
-const mstep = days <= 180 ? 1 : 2;
-for(let m = 0; m < 18; m++){
-const d = new Date(pts[0][0]); d.setDate(1); d.setMonth(d.getMonth() + m + 1);
-const ds = d.toISOString().slice(0,10); if(ds > end[0]) break; if(m % mstep) continue;
-const x = xS(ds);
-s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">${ds.slice(2,4)}.${ds.slice(5,7)}</text>`;
-}
-} else {
-const y0 = +pts[0][0].slice(0,4), y1 = +end[0].slice(0,4);
-for(let y = y0 + 1; y <= y1; y++){
-const x = xS(`${y}-01-01`);
-s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">'${String(y).slice(2)}년</text>`;
-}
-}
+  let s = '';
+  for(let g = g0; g <= g1; g++){
+    const v = g * stp, y = yS(v);
+    s += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${g===0?'var(--muted)':'var(--line)'}" ${g===0?'stroke-width="1.2"':''}/>`;
+    s += `<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11">${pct(v, 0)}</text>`;
+  }
+  const days = (t1 - t0) / 864e5;
+  if(days <= 500){
+    const mstep = days <= 180 ? 1 : 2;
+    for(let m = 0; m < 18; m++){
+      const d = new Date(pts[0][0]); d.setDate(1); d.setMonth(d.getMonth() + m + 1);
+      const ds = d.toISOString().slice(0,10); if(ds > end[0]) break; if(m % mstep) continue;
+      const x = xS(ds);
+      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">${ds.slice(2,4)}.${ds.slice(5,7)}</text>`;
+    }
+  } else {
+    const y0 = +pts[0][0].slice(0,4), y1 = +end[0].slice(0,4);
+    for(let y = y0 + 1; y <= y1; y++){
+      const x = xS(`${y}-01-01`);
+      s += `<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" font-size="11">'${String(y).slice(2)}년</text>`;
+    }
+  }
 
-const lx = xS(end[0]);
-tks.forEach((tk, j) => {
-s += `<path d="${pts.map((r,i) => `${i?'L':'M'}${xS(r[0]).toFixed(1)} ${yS(valPct(r, j)).toFixed(1)}`).join('')}" fill="none" stroke="${col(tk)}" stroke-width="2" stroke-linejoin="round"/>`;
-});
-tks.forEach((tk, j) => { s += `<circle cx="${lx}" cy="${yS(valPct(end, j))}" r="3.5" fill="${col(tk)}" stroke="var(--surface)" stroke-width="1.5"/>`; });
-const lab = tks.map((tk, j) => ({tk, val: valPct(end, j), y: yS(valPct(end, j))})).sort((a,c) => a.y - c.y);
-lab.forEach((a, i) => { a.y = Math.max(a.y, i ? lab[i-1].y + 15 : pt + 4); });
-for(let i = lab.length - 1; i >= 0; i--){ lab[i].y = Math.min(lab[i].y, i < lab.length - 1 ? lab[i+1].y - 15 : H - pb); }
-lab.forEach(a => {
-s += `<rect x="${lx+8}" y="${a.y-8}" width="8" height="8" rx="2" fill="${col(a.tk)}"/><text x="${lx+20}" y="${a.y}" font-size="11.5" font-weight="700" style="fill:var(--ink)">${a.tk} ${pct(a.val, 0)}</text>`;
-});
-s += `<line id="trcross" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  const lx = xS(end[0]);
+  tks.forEach((tk, j) => {
+    s += `<path d="${pts.map((r,i) => `${i?'L':'M'}${xS(r[0]).toFixed(1)} ${yS(valPct(r, j)).toFixed(1)}`).join('')}" fill="none" stroke="${col(tk)}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  tks.forEach((tk, j) => { s += `<circle cx="${lx}" cy="${yS(valPct(end, j))}" r="3.5" fill="${col(tk)}" stroke="var(--surface)" stroke-width="1.5"/>`; });
+  const lab = tks.map((tk, j) => ({tk, val: valPct(end, j), y: yS(valPct(end, j))})).sort((a,c) => a.y - c.y);
+  lab.forEach((a, i) => { a.y = Math.max(a.y, i ? lab[i-1].y + 15 : pt + 4); });
+  for(let i = lab.length - 1; i >= 0; i--){ lab[i].y = Math.min(lab[i].y, i < lab.length - 1 ? lab[i+1].y - 15 : H - pb); }
+  lab.forEach(a => {
+    s += `<rect x="${lx+8}" y="${a.y-8}" width="8" height="8" rx="2" fill="${col(a.tk)}"/><text x="${lx+20}" y="${a.y}" font-size="11.5" font-weight="700" style="fill:var(--ink)">${a.tk} ${pct(a.val, 0)}</text>`;
+  });
+  s += `<line id="trcross" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
 
-const svg = $('trChart'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
-const onMove = e => {
-const bb = svg.getBoundingClientRect(), x = (e.clientX - bb.left) * W / bb.width;
-if(x < pl || x > W - pr){ hideTip('trtip', 'trcross'); return; }
-const t = t0 + (x - pl) / (W - pl - pr) * (t1 - t0);
-let a = 0, z = sub.length - 1;
-while(z - a > 1){ const m = (a + z) >> 1; (+new Date(sub[m][0]) <= t) ? a = m : z = m; }
+  const svg = $('trChart'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const onMove = e => {
+    const bb = svg.getBoundingClientRect(), x = (e.clientX - bb.left) * W / bb.width;
+    if(x < pl || x > W - pr){ hideTip('trtip', 'trcross'); return; }
+    const t = t0 + (x - pl) / (W - pl - pr) * (t1 - t0);
+    let a = 0, z = sub.length - 1;
+    while(z - a > 1){ const m = (a + z) >> 1; (+new Date(sub[m][0]) <= t) ? a = m : z = m; }
     const r = sub[a], cx = xS(r[0]), cross = $('trcross');
     cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
     const tip = $('trtip'); tip.hidden = false;
@@ -1421,4 +1305,3 @@ boot();
 </script>
 </body>
 </html>
-    const r
