@@ -52,7 +52,6 @@ def _parse_holdings_df(df):
         if not nm or nm.lower() == "nan":
             nm = sym
         items.append([sym, nm, w])
-    # 비중 합계가 1.5 이하이면 소수(0.043)로 표기된 것이므로 100 곱함
     if items and sum(x[2] for x in items[:10]) <= 1.5:
         items = [[s, n, round(w * 100, 2)] for s, n, w in items]
     items.sort(key=lambda x: x[2], reverse=True)
@@ -67,7 +66,6 @@ def fetch_official_schd():
     for tr in soup.select("table tr"):
         tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
         if len(tds) >= 4:
-            # Symbol, Name, Weight 패턴 탐색
             wt = next((_clean_weight(x) for x in tds if "%" in x), 0.0)
             sym = next((x for x in tds if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", x)), None)
             if sym and wt > 0:
@@ -97,7 +95,13 @@ def fetch_official_spym():
 
 def fetch_official_qqq():
     url = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
-    r = requests.get(url, headers=HEADERS, timeout=20)
+    invesco_headers = {
+        **HEADERS,
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://www.invesco.com/",
+        "Origin": "https://www.invesco.com",
+    }
+    r = requests.get(url, headers=invesco_headers, timeout=20)
     r.raise_for_status()
     data = r.json()
     rows = data.get("holdings", data if isinstance(data, list) else [])
@@ -125,8 +129,7 @@ def fetch_csv_from_page(page_url, keyword=""):
         return []
     cr = requests.get(csv_url, headers=HEADERS, timeout=20)
     cr.raise_for_status()
-    text = cr.text
-    lines = text.splitlines()
+    lines = cr.text.splitlines()
     skip = next((i for i, l in enumerate(lines[:10]) if any(k in l.lower() for k in ["ticker", "symbol", "weight"])), 0)
     df = pd.read_csv(io.StringIO("\n".join(lines[skip:])))
     return _parse_holdings_df(df)
@@ -152,10 +155,8 @@ def get_fx():
     return round(float(fx.iloc[-1]), 2) if len(fx) else 1400.0
 
 def get_holdings(ticker, t):
-    # 1순위: 운용사 공식 홈페이지 직접 수집
     top, source = fetch_official_holdings(ticker)
     sectors = []
-    # 섹터 비중 (및 공식 수집 실패 시 TOP 10 백업)은 Yahoo Finance 활용
     try:
         fd = t.funds_data
         if fd is not None:
